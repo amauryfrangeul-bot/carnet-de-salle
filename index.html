@@ -348,7 +348,7 @@ details.bk summary{font-size:17px;font-weight:600}
 <div id="tm"><button id="tu" aria-label="Chrono"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 3h5M12 3v3"/></svg></button><span id="tt">0:00</span><button id="tp">+15 s</button><button id="ts">Arrêter</button></div>
 <script>
 const S=[
-["Pull 1","Dos lourd","15 min de marche inclinée.",["Tirage vertical lourd|4|6-8|2 min 30","Rowing assis poulie|4|8-10|2 min","Tirage bûcheron|3|8-10|90 s","A1 Y-raise haltères (banc incliné)|3|12-15|0 s","A2 Curl marteau poulie basse|3|10-12|60 s","Pullover poulie haute (corde)|3|12-15|45 s"]],
+["Pull 1","Dos lourd","15 min de marche inclinée.",["Tirage vertical lourd|4|6-8|2 min 30","Rowing assis poulie|4|8-10|2 min","Tirage bûcheron|3|8-10|90 s","A1 Y-raise haltères (banc incliné)|3|12-15|0 s","A2 Curl marteau haltères|3|10-12|60 s","Pullover poulie haute (corde)|3|12-15|45 s"]],
 ["Push 1","Pecs lourd","12-15 min de vélo ou tapis incliné.",["Presse à pecs|4|6-8|2 min 30","Développé incliné machine|4|8-10|2 min","Pompes lestées|3|10-12|90 s","Pec deck|3|12-15|60 s","A1 Écarté poulie|3|12-15|0 s","A2 Extension triceps poulie haute|3|12-15|60 s"]],
 ["Pull 1","Biceps lourd","15 min de vélo ou marche inclinée.",["Tirage vertical supination|3|8-10|90 s","Rowing léger|3|10|90 s","Curl EZ|4|8-10|90 s","A1 Spider curl|3|10-12|0 s","A2 Rowing poulie prise large|3|12-15|60 s","Curl marteau|3|10-12|60 s","Curl marteau poulie (dégressif)|3|12-15|45 s"]],
 ["Push 1","Épaules lourd","12-15 min de marche inclinée.",["Développé militaire haltères (pyramide inversée)|4|6-8|2 min 30","A1 Élévations latérales haltères|4|12-15|0 s","A2 Rear delt|4|15|60 s","Élévations poulie (dégressif)|3|15|45 s","A1 Shrugs haltères|3|10-12|0 s","A2 Extension triceps unilatérale au-dessus de la tête|3|12-15|60 s","Gainage|3|45 s|30 s"]],
@@ -359,7 +359,7 @@ const S=[
 ["Push 2","Épaules congestion","12-15 min de marche inclinée.",["Développé haltères léger|3|12|60 s","A1 Élévations latérales|4|15-20|0 s","A2 Oiseau machine|3|15|45 s","Face pull léger|3|15|45 s","Élévations poulie|3|15|45 s","Extension triceps poulie haute unilatérale|3|12-15|45 s","Gainage|3|45 s|30 s"]],
 ["Jambes","Jambes et abdos","15-20 min de marche inclinée ou vélo.",["Presse à jambes|4|10-12|2 min","Extension lombaire 45°|4|10-12|90 s","A1 Leg curl|3|12-15|0 s","A2 Leg extension|3|12-15|75 s","Mollets presse|4|15-20|45 s","Crunch machine|3|15-20|45 s"]]
 ];
-const SEED={0:[[[36,50,57],10],[[43,50,57],7],[[24,26,28],12],0,[[6.8,7.3,9.3],8],[[14.7,19.3,21.6],8]],1:[[[40,60,80]],[[15,20,45]],[[0,2.5,5]],[[36,45,50]],[[4.5,6.8,6.8]],[[6.8,7.8]]],2:[[[32,32,32]],[[32,32,32]],0,0,0,[[8,10,12]],[[9,14,14]]],3:[[[14,16,20],4],[[4,6,6],14],[[29.3,34.3,38.3],10],[[5.7,4.8,2.5],8],0,0,0],4:[[[81,108,126],12],[[10,15,20],8],[[36,43,50],13],[[36,43,50],13],0,[[36,50,63],20]],5:[[[23,29,29]],0,[[12,14.7,19]],[[12,14.7,17]],0,[[13.6,15.9,18]]],6:[[[20,25,30],10],[[23,27,32]],[[2,2,2],15],[[3.4,5.7,6.7]],0,[[4.5,5.5,6.8],7]]};
+const SEED={0:[[[36,50,57],10],[[43,50,57],7],[[24,26,28],12],0,0,[[14.7,19.3,21.6],8]],1:[[[40,60,80]],[[15,20,45]],[[0,2.5,5]],[[36,45,50]],[[4.5,6.8,6.8]],[[6.8,7.8]]],2:[[[32,32,32]],[[32,32,32]],0,0,0,[[8,10,12]],[[9,14,14]]],3:[[[14,16,20],4],[[4,6,6],14],[[29.3,34.3,38.3],10],[[5.7,4.8,2.5],8],0,0,0],4:[[[81,108,126],12],[[10,15,20],8],[[36,43,50],13],[[36,43,50],13],0,[[36,50,63],20]],5:[[[23,29,29]],0,[[12,14.7,19]],[[12,14.7,17]],0,[[13.6,15.9,18]]],6:[[[20,25,30],10],[[23,27,32]],[[2,2,2],15],[[3.4,5.7,6.7]],0,[[4.5,5.5,6.8],7]]};
 const KEY="prog_perte_gras_v1",app=document.getElementById("app");
 let H={},cur=0,MODE="s",HS=0;
 function clean(h){const o={},isO=x=>x&&typeof x=="object"&&!Array.isArray(x),isD=d=>typeof d=="string"&&/^\d{4}-\d{1,2}-\d{1,2}$/.test(d),okN=n=>typeof n=="number"&&isFinite(n)&&n>=0&&n<=2000,txt=(t,n)=>String(t).replace(/[<>]/g,"").slice(0,n);
@@ -408,6 +408,11 @@ if(!H["m.bk3"]){const k="3.5",on="Extension triceps poulie haute",nn="Extension 
  else if(H[k]||H["h."+k]||H["t."+k]){const z=H["z."+k]&&typeof H["z."+k]=="object"?H["z."+k]:{};z[on]={r:H[k]||null,h:H["h."+k]||null,t:H["t."+k]||null};H["z."+k]=z;delete H[k];delete H["h."+k];delete H["t."+k]}
  if(D[3]){delete D[3];try{localStorage.setItem(KEY+"_draft",JSON.stringify(D))}catch(e){}}
  H["m.bk3"]=1;try{localStorage.setItem(KEY,JSON.stringify(H))}catch(e){}}
+if(!H["m.bk4"]){const k="0.4",on="Curl marteau poulie basse",nn="Curl marteau haltères",x=H["x."+k];
+ if(typeof x=="string"){if(nmOf(x)==nn)delete H["x."+k]}
+ else if(H[k]||H["h."+k]||H["t."+k]){const z=H["z."+k]&&typeof H["z."+k]=="object"?H["z."+k]:{};z[on]={r:H[k]||null,h:H["h."+k]||null,t:H["t."+k]||null};H["z."+k]=z;delete H[k];delete H["h."+k];delete H["t."+k]}
+ if(D[0]){delete D[0];try{localStorage.setItem(KEY+"_draft",JSON.stringify(D))}catch(e){}}
+ H["m.bk4"]=1;try{localStorage.setItem(KEY,JSON.stringify(H))}catch(e){}}
 applyX();
 const today=()=>{const t=new Date();return t.getFullYear()+"-"+(t.getMonth()+1)+"-"+t.getDate()};
 let tv=null,skip=false;

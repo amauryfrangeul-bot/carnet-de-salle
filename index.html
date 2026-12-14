@@ -150,7 +150,7 @@ textarea{width:100%;margin-top:12px;background:var(--fill);color:var(--ink);bord
 .fc h3{font-size:17px;font-weight:600;margin:20px 0 2px}
 .fc p{margin:4px 0;color:var(--ink)}
 .fc .rt{margin-top:16px;padding:12px 16px;background:var(--fill);border-radius:12px}
-.ft{display:flex;gap:20px;justify-content:center;margin-top:28px;font-size:13px}
+.ft{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center;margin-top:28px;font-size:13px}
 .ft a{color:var(--mut);text-decoration:none}
 .wg{display:grid;grid-template-columns:104px 1fr;gap:8px;margin-top:12px}
 .wg .r{height:44px;padding:0 12px}
@@ -277,6 +277,46 @@ h2 em{color:var(--acct);font-size:13px}
 .chip .a{color:var(--warntx)}
 .seg button{height:44px}
 
+/* degressif */
+.dg{margin-top:12px;background:var(--fill);border-radius:12px;padding:12px 16px}
+.dg .dgt{margin:0;font-size:15px;font-weight:600;color:var(--ink)}
+.dg ol{list-style:none;margin:4px 0 0;padding:0}
+.dg li{display:grid;grid-template-columns:64px 1fr;gap:8px;padding:8px 0;border-bottom:.5px solid var(--rule);font-size:15px;line-height:1.35;color:var(--mut)}
+.dg li span:first-child{color:var(--ink)}
+.dg li b{color:var(--ink);font-weight:600}
+.dg>p:last-child{margin:8px 0 0;font-size:13px;color:var(--mut)}
+/* mise a jour */
+#upd{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border-radius:14px;padding:8px 8px 8px 16px;margin:0 0 16px;box-shadow:var(--sh);font-size:15px;font-weight:500}
+#upd[hidden]{display:none}
+#upd button{flex:none;min-height:44px;padding:0 16px;border-radius:10px;background:var(--accb);color:var(--onacc);font-size:15px;font-weight:600}
+#ver{color:var(--mut)}
+/* test de force */
+.ftl{list-style:none;margin:8px 0 0;padding:0}
+.ftl li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:.5px solid var(--rule);font-size:15px;color:var(--mut);line-height:1.35}
+.ftl li b{color:var(--ink);font-weight:600}
+.ftl .ftv{text-align:right;flex:none;font-variant-numeric:tabular-nums}
+.ftch{margin-top:8px}
+.ftch button{background:var(--fill);box-shadow:none}
+.ftf{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:12px}
+.ftf input{width:100%;height:48px;padding:0;text-align:center;font:600 21px var(--round);font-variant-numeric:tabular-nums;border:0;border-radius:10px;background:var(--fill);color:var(--ink)}
+.ftf input:focus{outline:0;box-shadow:0 0 0 2px var(--acc)}
+.ftf .r{min-height:48px}
+/* midis */
+.mlh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.mlh .lk{font-size:15px;min-height:44px}
+.mdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px}
+.mdays button{height:64px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;color:var(--mut)}
+.mdays button b{font-size:16px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.mdays button.sel{background:var(--fill)}
+.mdays button:disabled{opacity:.4}
+.mdays i{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--fill2)}
+.mdays i.k{background:var(--ok);box-shadow:none}
+.mdays i.e{background:var(--red);box-shadow:none}
+.hx .mq{color:var(--ink);font-weight:600;margin-top:12px}
+.mopt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.mopt button{min-height:44px;border-radius:10px;background:var(--fill);font-size:15px;font-weight:500;color:var(--ink)}
+.mopt button.on{background:var(--acc);color:var(--onacc);font-weight:600}
+.mopt button[data-mlo="e"].on{background:var(--red)}
 /* ---- Calque maquette Lovable ---- */
 main{padding-top:24px}
 .lt{font-size:34px;line-height:1.15;font-weight:600;letter-spacing:-.02em;margin:0 0 12px}
@@ -344,7 +384,7 @@ details.bk summary{font-size:17px;font-weight:600}
 #tm.idle #tu{box-shadow:0 0 0 .5px var(--rule)}
 </style></head><body>
 
-<main><div id="app"></div><footer class="ft"><a href="confidentialite.html">Confidentialité</a><a href="cgu.html">CGU et mentions légales</a></footer></main>
+<main><div id="upd" role="status" hidden><span>Nouvelle version disponible</span><button id="updb" type="button">Mettre à jour</button></div><div id="app"></div><footer class="ft"><span id="ver">Version du 14/12/2026</span><a href="confidentialite.html">Confidentialité</a><a href="cgu.html">CGU et mentions légales</a></footer></main>
 <div id="tm"><button id="tu" aria-label="Chrono"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 3h5M12 3v3"/></svg></button><span id="tt">0:00</span><button id="tp">+15 s</button><button id="ts">Arrêter</button></div>
 <script>
 const S=[
@@ -380,6 +420,9 @@ function clean(h){const o={},isO=x=>x&&typeof x=="object"&&!Array.isArray(x),isD
   else if(/^l\.\d+$/.test(k)){if(Array.isArray(v)){const pr=a=>Array.isArray(a)?a.slice(0,12).map(x=>Array.isArray(x)?[okN(x[0])?x[0]:null,okN(x[1])?x[1]:null]:[null,null]):null;const a=v.filter(x=>isO(x)&&isD(x.d)&&Array.isArray(x.e)).slice(-40).map(x=>({d:x.d,e:x.e.filter(isO).slice(0,30).map(y=>{const q={n:txt(y.n||"",90),s:pr(y.s)||[]};const L=pr(y.L),R=pr(y.R);if(L&&R){q.L=L;q.R=R}if(/^[ecd]$/.test(y.f))q.f=y.f;return q})}));if(a.length)o[k]=a}}
   else if(/^k\.\d+\.\d+$/.test(k)){if(Array.isArray(v)){const a=[...new Set(v.filter(x=>typeof x=="number"&&isFinite(x)&&x>0&&x<=500))].sort((x,y)=>x-y).slice(0,80);if(a.length>=2)o[k]=a}}
   else if(/^f\.\d+\.\d+$/.test(k)){if(isO(v)&&isD(v.d)&&/^[ecd]$/.test(v.v))o[k]={d:v.d,v:v.v}}
+  else if(k=="ft"){if(Array.isArray(v)){const a=v.filter(e=>isO(e)&&isD(e.d)&&typeof e.n=="string"&&e.n&&okN(e.kg)&&e.kg>0&&okN(e.reps)&&e.reps>=1&&e.reps<=10).slice(-200).map(e=>({d:e.d,n:txt(e.n,60),kg:e.kg,reps:Math.round(e.reps)}));if(a.length)o.ft=a}}
+  else if(k=="ml"){if(isO(v)){const q={};Object.keys(v).filter(d=>isD(d)&&/^[lpe]$/.test(v[d])).sort((x,y)=>pd(y)-pd(x)).slice(0,200).forEach(d=>q[d]=v[d]);if(Object.keys(q).length)o.ml=q}}
+  else if(k=="mw"){if(isO(v)){const q={};Object.keys(v).filter(d=>isD(d)&&/^[bcv]$/.test(v[d])).sort((x,y)=>pd(y)-pd(x)).slice(0,40).forEach(d=>q[d]=v[d]);if(Object.keys(q).length)o.mw=q}}
   else if(k=="w"){if(Array.isArray(v))o.w=v.filter(e=>isO(e)&&isD(e.d)&&typeof e.kg=="number"&&e.kg>=30&&e.kg<=250).map(e=>({d:e.d,kg:e.kg}))}});
  return o}
 try{H=clean(JSON.parse(localStorage.getItem(KEY)||"{}"));cur=+localStorage.getItem(KEY+"_cur")||0}catch(e){H={}}
@@ -424,6 +467,7 @@ if(!H["m.bk6"]){[["3.5","Extension triceps unilatérale au-dessus de la tête","
  if(H[k]||H["h."+k]||H["t."+k]){const z=H["z."+k]&&typeof H["z."+k]=="object"?H["z."+k]:{};z[on]={r:H[k]||null,h:H["h."+k]||null,t:H["t."+k]||null};H["z."+k]=z;delete H[k];delete H["h."+k];delete H["t."+k]}});
  let dc=0;const tn=new Date(),td=tn.getFullYear()+"-"+(tn.getMonth()+1)+"-"+tn.getDate();[3,8].forEach(i=>{if(D[i]&&D[i].d!=td){delete D[i];dc=1}});if(dc){try{localStorage.setItem(KEY+"_draft",JSON.stringify(D))}catch(e){}}
  H["m.bk6"]=1;try{localStorage.setItem(KEY,JSON.stringify(H))}catch(e){}}
+if(!H["m.ft1"]){const a=Array.isArray(H.ft)?H.ft:[];if(!a.some(e=>e.n=="Curl EZ"&&e.d=="2026-12-12"))a.unshift({d:"2026-12-12",n:"Curl EZ",kg:40,reps:5});H.ft=a;H["m.ft1"]=1;try{localStorage.setItem(KEY,JSON.stringify(H))}catch(e){}}
 applyX();
 const today=()=>{const t=new Date();return t.getFullYear()+"-"+(t.getMonth()+1)+"-"+t.getDate()};
 let tv=null,skip=false;
@@ -439,7 +483,7 @@ const DB=/haltère|curl marteau(?! poulie| corde)|curl incliné|élévations lat
 function stepOf(e){const p=e.split("|"),v=parseFloat(p[5]);return v>0?v:(DB.test(nmOf(e))?2:0)}
 const inc0=kg=>kg<15?1:2.5;
 function inc(kg,st,lad){if(lad&&lad.exact){const u=lad.find(v=>v>kg+.01);return u?Math.round((u-kg)*100)/100:0}if(st)return st;const d=inc0(kg);if(lad&&lad.length>1){const up=lad.filter(v=>v>kg+.01);if(up.length&&up[0]-kg<=Math.max(10,3*d))return Math.round((up[0]-kg)*10)/10;const g=lad.bar&&lad.tg?lad.tg:lad;let m=99;for(let i=1;i<g.length;i++){const x=g[i]-g[i-1];if(x>=.4&&x<m)m=x}if(m<=10)return Math.round(m*10)/10}return d}
-const PILE_DOS=[9,14,18,23,29,36,43,50,57,64,70,77,84,90,97,104],MDEF={"Tirage vertical lourd":PILE_DOS,"Tirage vertical supination":PILE_DOS,"Tirage vertical contrôle":PILE_DOS,"Tirage vertical léger":PILE_DOS,"Rowing assis poulie":PILE_DOS,"Rowing poulie prise large":PILE_DOS,"Rowing léger":PILE_DOS};
+const PILE_DOS=[9,14,18,23,29,36,43,50,57,64,70,77,84,90,97,104],MDEF={"Tirage vertical lourd":PILE_DOS,"Tirage vertical supination":PILE_DOS,"Tirage vertical contrôle":PILE_DOS,"Tirage vertical léger":PILE_DOS,"Rowing assis poulie":PILE_DOS,"Rowing poulie prise large":PILE_DOS,"Rowing léger":PILE_DOS,"Curl marteau corde (dégressif)":PILE_DOS};
 function machOf(i,j){const a=H["k."+i+"."+j];if(Array.isArray(a)&&a.length>1)return a;const e=S[i]&&S[i][3]&&S[i][3][j];const d=e&&MDEF[nmOf(e)];return d&&d.length>1?d:null}
 function parseM(t){t=String(t||"").toLowerCase().replace(/kg/g,"").replace(/(\d),(\d)/g,"$1.$2").trim();if(!t)return[];let v=[],ex=[];
  for(const p of t.split(/[;,\n]+/).map(x=>x.trim()).filter(Boolean)){let m;
@@ -607,6 +651,12 @@ function rgRow(rg,n,pyr){if(!pyr||n<=1)return rg;const m=String(rg).match(/^(\d+
 function plan(kg,reps,rg,st,lad){const sec=/s$/.test(String(rg).trim()),m=String(rg).match(/^(\d+)(?:-(\d+))?$/),lo=m?+m[1]:(sec?parseInt(rg):null);
  if(kg==null)return[null,lo];if(!reps)return[kg,lo];if(kg===0||!m)return[kg,sec?reps+5:reps+1];
  const hi=+(m[2]||m[1]);if(reps>=hi)return[Math.round((kg+inc(kg,st,lad))*100)/100,lo];if(reps<lo)return[kg,lo];return[kg,reps+1]}
+function dgHtml(nm,p,w,st,lad,TC,pairs){const nc=/marteau/i.test(nm)?2:1,num=!!((lad&&lad.exact)||st),k0=TC&&TC[0]&&TC[0].w!=="none"&&TC[0].k>0?TC[0].k:(pairs[0]?pairs[0][0]:null);
+ const dn=(v,n)=>{for(let i=0;i<n;i++)v=dnStep(v,st,lad);return v},cr=n=>n>1?n+" crans de moins":"1 cran de moins",kg=v=>`<b>${fmt(v)} kg</b>`;
+ let d1=null,d2=null;if(k0&&num){d1=dn(k0,nc);d2=dn(d1,nc);if(d1>=k0)d1=null;if(d2===null||d2>=d1)d2=null}
+ const a=k0?kg(k0):"<b>ta charge</b>",b1=d1!==null?kg(d1):`<b>${cr(nc)}</b>`,b2=d2!==null?kg(d2):`<b>encore ${cr(nc)}</b>`;
+ const li=[...Array(w)].map((_,i)=>`<li><span>Série ${i+1}</span><span>${a} × ${p[2]}, puis sans pause ${b1} jusqu’à l’échec${i==w-1&&(d2!==null||!num)?`. S’il te reste de la marge : ${b2} jusqu’à l’échec`:""}</span></li>`).join("");
+ return`<div class="dg"><p class="dgt">Dégressif, série par série</p><ol>${li}</ol><p>Note seulement la première partie, avant la baisse. Les reps baissent d’une série à l’autre avec le repos court : c’est normal, garde la même charge de départ.</p></div>`}
 function card(p,j,tag,nm){
  const w=Math.min(+p[1],3),st=stepOf(S[cur][3][j]),rc=ref(cur,j),lad=LADS[j]=ladder(cur,j),uni=/unilat|bûcheron/i.test(nm),pyr=/pyramide/i.test(nm),sg=sug(rc,p[2],st,lad,pyr),pr=prOf(cur,j),sgn=rc&&rc.reps&&stag(cur,j);
  const fz=rc&&rc.f,TC=prog(rowsOf(rc,p[2],pyr),st,lad,rowsOf(rc&&rc.p,p[2],pyr),fz),TL=uni?prog(rowsOf(rc,p[2],pyr,"L"),st,lad,rowsOf(rc&&rc.p,p[2],pyr,"L"),fz):null,TR=uni?prog(rowsOf(rc,p[2],pyr,"R"),st,lad,rowsOf(rc&&rc.p,p[2],pyr,"R"),fz):null,fe=H["f."+cur+"."+j],fv=fe&&fe.d==today()?fe.v:"",tp=t=>t&&t.w!=="none"?[t.k,t.r]:null;
@@ -621,7 +671,7 @@ function card(p,j,tag,nm){
   rows+=`<div class="row${uni?" u":""}" data-j="${j}" data-rg="${rrg}" data-lk="${dv(pv)}" data-lr="${dv(lp&&lp[1])}" data-pk="${dv(pa[0])}" data-pr="${dv(pa[1])}" data-pk2="${dv(pb[0])}" data-pr2="${dv(pb[1])}" data-px="${esc(px)}"><label class="chip"><input type="checkbox" class="wu"${q==1?" checked":""}><span class="a">Échauf.</span><span class="b">Série ${q-1}</span></label>`+(uni?`<span class="sd">G</span><input class="kg" inputmode="decimal" autocomplete="off" aria-label="Charge côté gauche, ligne ${q}" ${sd("L")}><input class="rp" inputmode="numeric" autocomplete="off" aria-label="Répétitions côté gauche, ligne ${q}" placeholder="reps">${qb("",", côté gauche")}<span class="sd">D</span><input class="kg2" inputmode="decimal" autocomplete="off" aria-label="Charge côté droit, ligne ${q}" ${sd("R")}><input class="rp2" inputmode="numeric" autocomplete="off" aria-label="Répétitions côté droit, ligne ${q}" placeholder="reps">${qb(' data-sd="2"',", côté droit")}`:`<input class="kg" inputmode="decimal" autocomplete="off" aria-label="Charge, ligne ${q}" placeholder="${ph}" data-ph="${pv===null?"":pv}"><input class="rp" inputmode="numeric" autocomplete="off" aria-label="Répétitions, ligne ${q}" placeholder="reps">${qb("","")}`)+`</div><div class="nx"></div>`}
  const rest=p[3]=="0 s"?`<span class="r z">Sans repos</span>`:`<button class="r" data-s="${p[3]}">Repos ${p[3]}</button>`,
   fmtL=pyr?`${w} séries : ${Array.from({length:w},(_,n)=>rgRow(p[2],n+1,true)).join(" / ")} reps + 1 échauffement`:`${w}×${p[2]}${uni?" par côté":""} + 1 échauffement`;
- return `<section class="c" data-j="${j}" data-r="${p[2]}" data-st="${st}" data-py="${pyr?1:""}"><div class="ct"><h2>${tag?`<em>${tag}</em>`:""}${pyr?nm.replace(/\s*\(pyramide inversée\)/i,""):nm}</h2>${rest}</div><p class="m"><span>${fmtL}</span><button class="lk ed" data-e="${j}">Modifier</button></p>${pyr?`<p class="last"><b>Pyramide inversée.</b> Série la plus lourde en premier, puis allège d’environ 10 % à chaque série en visant plus de reps.</p>`:""}<p class="last">Dernière séance : ${sg[0]}</p>${pr?`<p class="last rcd">${prTxt(pr)}</p>`:""}<p class="goal"><b>${sg[1]}</b></p>${sgn?`<p class="last stg">Pas de progrès depuis 3 séances. C’est normal en sèche : garde la charge et vise une rep de plus. Si ça dure, soigne ton sommeil.</p>`:""}<div class="hdr${uni?" u":""}"><span></span>${uni?"<span></span>":""}<span>kg</span><span>reps</span><span></span><span></span></div>${rows}<p class="flt">Ressenti</p><div class="fl" role="group" aria-label="Ressenti sur cet exercice">${[["e","Facile"],["c","Correct"],["d","Dur"]].map(x=>`<button data-fe="${x[0]}" data-fj="${j}" class="${fv==x[0]?"on":""}" aria-pressed="${fv==x[0]}">${x[1]}</button>`).join("")}</div><input class="nt" maxlength="140" placeholder="Note : réglage, sensation…" aria-label="Note pour cet exercice" value="${esc(H["t."+cur+"."+j]||"")}" autocomplete="off" enterkeyhint="done"><p class="adv"></p>${info(nm,p[4])}</section>`}
+ return `<section class="c" data-j="${j}" data-r="${p[2]}" data-st="${st}" data-py="${pyr?1:""}"><div class="ct"><h2>${tag?`<em>${tag}</em>`:""}${pyr?nm.replace(/\s*\(pyramide inversée\)/i,""):nm}</h2>${rest}</div><p class="m"><span>${fmtL}</span><button class="lk ed" data-e="${j}">Modifier</button></p>${pyr?`<p class="last"><b>Pyramide inversée.</b> Série la plus lourde en premier, puis allège d’environ 10 % à chaque série en visant plus de reps.</p>`:""}<p class="last">Dernière séance : ${sg[0]}</p>${pr?`<p class="last rcd">${prTxt(pr)}</p>`:""}<p class="goal"><b>${sg[1]}</b></p>${/dégressif/i.test(nm)?dgHtml(nm,p,w,st,lad,TC,pairs):""}${sgn?`<p class="last stg">Pas de progrès depuis 3 séances. C’est normal en sèche : garde la charge et vise une rep de plus. Si ça dure, soigne ton sommeil.</p>`:""}<div class="hdr${uni?" u":""}"><span></span>${uni?"<span></span>":""}<span>kg</span><span>reps</span><span></span><span></span></div>${rows}<p class="flt">Ressenti</p><div class="fl" role="group" aria-label="Ressenti sur cet exercice">${[["e","Facile"],["c","Correct"],["d","Dur"]].map(x=>`<button data-fe="${x[0]}" data-fj="${j}" class="${fv==x[0]?"on":""}" aria-pressed="${fv==x[0]}">${x[1]}</button>`).join("")}</div><input class="nt" maxlength="140" placeholder="Note : réglage, sensation…" aria-label="Note pour cet exercice" value="${esc(H["t."+cur+"."+j]||"")}" autocomplete="off" enterkeyhint="done"><p class="adv"></p>${info(nm,p[4])}</section>`}
 const COURS=[
 
 {t:"Ton plan sèche",k:"Ce que tu manges chaque jour pour passer de 76 à environ 72 kg d’ici août.",b:[
@@ -714,6 +764,34 @@ function deload(){let n=0,st=0,dn=0;hKeys().forEach(k=>{const a=H[k];if(a.length
 let CM=0;
 function wList(){return(Array.isArray(H.w)?H.w:[]).filter(e=>e&&e.d&&e.kg>0).sort((a,b)=>pd(a.d)-pd(b.d))}
 function wAvg(a,from,to){const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),x=a.filter(e=>{const n=Math.round((t0-pd(e.d))/864e5);return n>=from&&n<=to});return x.length?x.reduce((s,e)=>s+e.kg,0)/x.length:null}
+let MLD=null,MLK=0;const rr=()=>{const y=window.scrollY;render();window.scrollTo(0,y)};
+const MLT={b:["Boulot","Pommes, graines et barre protéinée"],c:["Cours","Cantine : viande ou poisson, légumes, une portion de féculents"],v:["Vacances","Un vrai plat équilibré, protéines d’abord"]},MLO=[["l","Léger"],["p","Vrai plat"],["e","Écart"]],JR=["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"];
+function mlType(w0){const m=H.mw||{},k=dkey(w0);if(m[k])return m[k];const ks=Object.keys(m).filter(x=>pd(x)<w0).sort((x,y)=>pd(y)-pd(x));return ks.length?m[ks[0]]:"b"}
+function mlStat(w0){const m=H.ml||{};let n=0,k=0;for(let i=0;i<7;i++){const d=new Date(w0);d.setDate(d.getDate()+i);const v=m[dkey(d)];if(v){n++;if(v!="e")k++}}return{n,k}}
+function midiHtml(){const now=new Date(),w0=mon(now),td=today(),m=H.ml||{};if(MLK)w0.setDate(w0.getDate()-7);const ty=mlType(w0),we=new Date(w0);we.setDate(we.getDate()+6);if(!MLD||pd(MLD)<w0||pd(MLD)>we||pd(MLD)>pd(td))MLD=pd(td)<=we?td:dkey(we);
+ const days=[...Array(7)].map((_,i)=>{const d=new Date(w0);d.setDate(d.getDate()+i);const k=dkey(d),v=m[k],fut=pd(k)>pd(td),lab=v?MLO.find(o=>o[0]==v)[1]:"non noté";
+  return`<button data-mld="${k}" class="${k==MLD?"sel":""}" ${fut?"disabled":""} aria-pressed="${k==MLD}" aria-label="${JR[i]} ${d.getDate()}, ${fut?"à venir":lab}"><span>${JR[i][0].toUpperCase()}</span><b>${d.getDate()}</b><i class="${v?(v=="e"?"e":"k"):""}"></i></button>`}).join("");
+ const sv=m[MLD],ix=(pd(MLD).getDay()+6)%7,st=mlStat(w0),pw=new Date(w0);pw.setDate(pw.getDate()-7);const ps=mlStat(pw);
+ let sc=st.n?`${MLK?"Semaine dernière":"Cette semaine"} : <b>${st.k} midi${st.k>1?"s":""} tenu${st.k>1?"s":""} sur ${st.n}</b>`+(st.n>=3?(st.k/st.n>=.8?". Objectif tenu":". L’objectif, c’est 8 sur 10"):""):"Note ton midi pour suivre ta semaine";
+ if(ps.n&&!MLK)sc+=`<br>Semaine dernière (${MLT[mlType(pw)][0].toLowerCase()}) : ${ps.k} sur ${ps.n}`;
+ return`<section class="hx ml"><div class="mlh"><h2>Midis</h2><button class="lk" data-mlk="${MLK?0:1}">${MLK?"Cette semaine":"Semaine dernière"}</button></div><div class="seg" role="group" aria-label="Type de semaine">${Object.keys(MLT).map(k=>`<button data-mlw="${k}" class="${k==ty?"on":""}" aria-pressed="${k==ty}">${MLT[k][0]}</button>`).join("")}</div><p>${MLT[ty][1]}</p><div class="mdays">${days}</div><p class="mq">Midi du ${JR[ix]} ${pd(MLD).getDate()}</p><div class="mopt">${MLO.map(o=>`<button data-mlo="${o[0]}" class="${sv==o[0]?"on":""}" aria-pressed="${sv==o[0]}">${o[1]}</button>`).join("")}</div><p>${sc}</p><p class="cr">Léger et vrai plat comptent comme tenus. Touche un jour pour le noter après coup.</p></section>`}
+let FTN="Curl EZ";
+const FTL=["Curl EZ","Presse à pecs","Développé incliné machine","Tirage vertical lourd","Presse à jambes","Développé militaire haltères"],
+ brz=(kg,r)=>kg*36/(37-r),r05=v=>Math.round(v*2)/2;
+function ftList(){return(Array.isArray(H.ft)?H.ft:[]).slice().sort((a,b)=>pd(a.d)-pd(b.d))}
+function ftBase(n){const a=ftList().filter(e=>e.n==n);if(a.length){const l=a[a.length-1];return{kg:l.kg,src:"t"}}
+ for(let i=0;i<S.length;i++)for(let j=0;j<S[i][3].length;j++){const e=S[i][3][j];if(nmOf(e).replace(/\s*\(.*\)$/,"")==n){const r=rec(i,j);if(r&&r.kg)return{kg:r.kg*1.1,src:"p"}}}return null}
+function ftHtml(){const a=ftList(),l=a[a.length-1],now=pd(today()),dd=l?Math.round((now-pd(l.d))/864e5):null,due=!l||dd>=28;
+ let st=!l?"Une fois par mois, teste ton maximum sur 3 à 5 reps, sur une séance qui ne travaille pas ce muscle":`Dernier test le ${dfmt(l.d)}`+(due?". <b>C’est le moment d’en refaire un</b>":`, prochain vers le ${dfmt(dkey(new Date(pd(l.d).getTime()+30*864e5)))}`);
+ const ns=[...new Set(a.map(e=>e.n).reverse())];
+ const recs=ns.map(n=>{const x=a.filter(e=>e.n==n),L=x[x.length-1],P=x[x.length-2];const m=brz(L.kg,L.reps);let dl="";if(P){const d=m-brz(P.kg,P.reps);dl=Math.abs(d)<.5?`Stable depuis le ${dfmt(P.d)}`:`<span class="${d>0?"up":""}">${d>0?"+":""}${fmt(r05(d))} kg depuis le ${dfmt(P.d)}</span>`}
+  return`<li><span><b>${esc(n)}</b>${dl?"<br>"+dl:""}</span><span class="ftv"><b>${fmt(L.kg)} kg × ${L.reps}</b><br>max ≈ ${fmt(r05(m))} kg</span></li>`}).join("");
+ const chips=[...new Set(FTL.concat(ns))].map(n=>`<button data-ftn="${esc(n)}" class="${n==FTN?"on":""}" aria-pressed="${n==FTN}">${esc(n)}</button>`).join("");
+ const B=ftBase(FTN);let pal;
+ if(B){const T0=B.src=="t"?B.kg:B.kg,stp=T0<20?1:2.5,rd=v=>Math.max(stp,Math.round(v/stp)*stp),T=rd(T0);
+  pal=`Montée : ${fmt(rd(T*.5))} kg × 10, ${fmt(rd(T*.7))} kg × 3, ${fmt(rd(T*.85))} kg × 2, puis tentative à <b>${fmt(T)} kg</b> pour 3 à 5 reps. Si c’est monté proprement, ajoute ${fmt(stp)} kg et retente après 3 min.`+(B.src=="p"?" Charge de départ estimée d’après ta séance.":"")}
+ else pal="Montée : 10 reps à la moitié de ta charge de travail, puis des paliers de 3 reps en ajoutant du poids, jusqu’à la charge où tu fais tout juste 3 à 5 reps propres.";
+ return`<section class="hx ftc"><h2>Test de force</h2><p>${st}</p>${recs?`<ul class="ftl">${recs}</ul>`:""}<p class="mq">Nouveau test</p><div class="chips ftch">${chips}</div><p>${pal}</p><div class="ftf"><input class="fti" inputmode="decimal" autocomplete="off" placeholder="kg" aria-label="Charge du test en kilos"><input class="ftr" inputmode="numeric" autocomplete="off" placeholder="reps" aria-label="Répétitions du test"><button class="r" data-fts="1">Enregistrer</button></div><p class="ee" id="fte" role="alert"></p><p class="cr">Reps strictes seulement. Arrête-toi dès que la technique lâche ou si une articulation fait mal.</p>${a.length?`<p><button class="lk" data-ftd="1">Supprimer le dernier test</button></p>`:""}</section>`}
 function weightHtml(){const a=wList(),l=a[a.length-1],td=l&&l.d==today(),f=n=>fmt(Math.round(n*10)/10);let t;
  if(!a.length)t="Note ton premier poids pour démarrer la courbe";
  else{const a7=wAvg(a,0,6),p7=wAvg(a,7,13);t=`Dernière pesée : ${f(l.kg)} kg, le ${dfmt(l.d)}.`;
@@ -752,7 +830,7 @@ function bilanHtml(){const now=new Date(),w0=mon(now),we=new Date(w0);we.setDate
  let line=s.ses?(s.pr?`${pl(s.pr,"record")} battu${s.pr>1?"s":""}. `:"")+`${pl(s.fl,"exercice")} stable${s.fl>1?"s":""}, ${s.dn} en baisse.`:"Aucune séance validée cette semaine pour l’instant";
  if(s.ses&&s.vol==null)line+=" Le volume s’affichera à partir de ta prochaine séance validée.";
  if(p.ses)line+=` Semaine dernière : ${pl(p.ses,"séance")}`+(p.vol!=null?`, ${nf(p.vol)} kg soulevés.`:".");
- h+=`<section class="hx"><h2>Cette semaine</h2><div class="st3"><div><b>${s.ses}<small> / 5</small></b><span>séances</span></div><div><b>${s.up}</b><span>en progrès</span></div><div><b>${s.vol==null?"–":nf(s.vol)}</b><span>kg soulevés</span></div></div><p>${line}</p></section>`+monthHtml()+setsHtml()+weightHtml();
+ h+=`<section class="hx"><h2>Cette semaine</h2><div class="st3"><div><b>${s.ses}<small> / 5</small></b><span>séances</span></div><div><b>${s.up}</b><span>en progrès</span></div><div><b>${s.vol==null?"–":nf(s.vol)}</b><span>kg soulevés</span></div></div><p>${line}</p></section>`+monthHtml()+setsHtml()+weightHtml()+midiHtml()+ftHtml();
  const first=new Date(now.getFullYear(),now.getMonth()+CM,1),sd=sessDates(),days=new Date(first.getFullYear(),first.getMonth()+1,0).getDate(),off=(first.getDay()+6)%7;let c="",n=0;
  for(let i=0;i<off;i++)c+="<i></i>";
  for(let d=1;d<=days;d++){const k=first.getFullYear()+"-"+(first.getMonth()+1)+"-"+d,on=sd[k],td=k==today();if(on)n++;c+=`<i class="${on?"on":""}${td?" td":""}"${on?` title="${esc(on.map(i=>S[i]?S[i][0]+" · "+S[i][1]:"").join(", "))}"`:""}>${d}</i>`}
@@ -903,6 +981,13 @@ app.addEventListener("click",e=>{
  else if(t.dataset.eu!==undefined)editHide(+t.dataset.eu,false);
  else if(t.dataset.m!==undefined){flush();MODE=t.dataset.m;if(MODE=="h"){HS=cur;CM=0}render()}
  else if(t.dataset.hs!==undefined){HS=+t.dataset.hs;render();const c=app.querySelector(".sec");if(c)c.scrollIntoView()}
+ else if(t.dataset.ftn!==undefined){FTN=t.dataset.ftn;rr()}
+ else if(t.dataset.fts!==undefined){const k=num(app.querySelector(".fti").value),r=rpn(app.querySelector(".ftr").value),er=document.getElementById("fte");if(k===null||k<=0){er.textContent="Écris la charge en kilos, par exemple 42,5";return}if(r===null||r<1||r>10){er.textContent="Écris un nombre de reps entre 1 et 10";return}const a=ftList();a.push({d:today(),n:FTN,kg:Math.round(k*100)/100,reps:r});H.ft=a;store();rr()}
+ else if(t.dataset.ftd!==undefined){const a=ftList(),l=a[a.length-1];if(l&&confirm("Supprimer le test du "+dfmt(l.d)+" ("+l.n+") ?")){a.pop();H.ft=a;store();rr()}}
+ else if(t.dataset.mld!==undefined){MLD=t.dataset.mld;rr()}
+ else if(t.dataset.mlo!==undefined){const m=H.ml||{},k=MLD||today();if(m[k]==t.dataset.mlo)delete m[k];else m[k]=t.dataset.mlo;H.ml=m;store();rr()}
+ else if(t.dataset.mlk!==undefined){MLK=+t.dataset.mlk;MLD=null;rr()}
+ else if(t.dataset.mlw!==undefined){const m=H.mw||{},w=mon(new Date());if(MLK)w.setDate(w.getDate()-7);m[dkey(w)]=t.dataset.mlw;H.mw=m;store();rr()}
  else if(t.dataset.wg!==undefined){const i=app.querySelector(".wi"),v=num(i.value);if(v===null||v<30||v>250){document.getElementById("wge").textContent="Écris ton poids en kilos, par exemple 77,3";return}const a=wList().filter(e=>e.d!==today());a.push({d:today(),kg:Math.round(v*10)/10});H.w=a;store();render()}
  else if(t.dataset.wd!==undefined){const a=wList();if(a.length&&confirm("Supprimer la pesée du "+dfmt(a[a.length-1].d)+" ?")){a.pop();H.w=a;store();render()}}
  else if(t.dataset.cm!==undefined){CM=Math.min(0,CM+ +t.dataset.cm);render()}
@@ -936,5 +1021,9 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)flush()});w
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&iv){if(!up)lock(true);tick()}});
 if(themeNow())setTheme(themeNow());
 try{render()}catch(e){try{D={};cur=0;render("Affichage réinitialisé après une erreur. Tes données enregistrées sont conservées.")}catch(e2){app.innerHTML='<p style="padding:24px">Erreur d’affichage. Tes données ne sont pas effacées : recharge la page.</p>'}}
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+const APP_VER="2026-12-14.1";let SWR=null;
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").then(r=>{SWR=r}).catch(()=>{});
+function chkUpd(){if(!navigator.onLine)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==APP_VER){document.getElementById("upd").hidden=false;if(SWR)SWR.update().catch(()=>{})}}).catch(()=>{})}
+document.getElementById("updb").addEventListener("click",()=>{try{flush()}catch(e){}const go=()=>location.reload();if(SWR)SWR.update().then(go,go);else go()});
+setTimeout(chkUpd,1500);document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")chkUpd()});
 </script></body></html>

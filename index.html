@@ -134,7 +134,7 @@ input.nt:focus{outline:0;box-shadow:0 0 0 2px var(--acc)}
 #sv{width:100%;margin-top:20px;height:52px;border-radius:14px;background:var(--acc);color:var(--onacc);font-weight:600;font-size:17px}
 .note{text-align:center;color:var(--ok);font-weight:600;font-size:15px;margin:12px 0 0;min-height:1.4em}
 details.bk{margin-top:8px;background:var(--card);border-radius:14px;padding:12px 16px;font-size:15px;box-shadow:var(--sh)}
-details.bk summary{color:var(--ink);font-weight:400}
+details.bk summary{color:var(--ink);font-weight:400} #clu{width:100%;margin-top:8px;height:44px;padding:0 12px;border:0;border-radius:10px;background:var(--fill);color:var(--ink);font-size:15px} .clw{padding-bottom:12px;margin-bottom:4px;border-bottom:1px solid var(--fill)} .clx{display:block;margin-top:4px}
 .bkl{margin:12px 0 0;font-size:14px;color:var(--mut)}
 .bkl:empty{display:none}
 .bkt{margin-top:20px;padding-top:12px;border-top:.5px solid var(--rule)}
@@ -496,7 +496,7 @@ applyX();
 const today=()=>{const t=new Date();return t.getFullYear()+"-"+(t.getMonth()+1)+"-"+t.getDate()};
 let tv=null,skip=false;
 function saveDraft(){const v=[...app.querySelectorAll(".row")].map(r=>[r.querySelector(".wu").checked?1:0,r.querySelector(".kg").value,r.querySelector(".rp").value].concat(r.querySelector(".kg2")?[r.querySelector(".kg2").value,r.querySelector(".rp2").value]:[]));D[cur]={d:today(),v};try{localStorage.setItem(KEY+"_draft",JSON.stringify(D))}catch(e){}}
-let stErr=false;const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(H));localStorage.setItem(KEY+"_cur",cur);stErr=false}catch(e){stErr=true}};
+let stErr=false;const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(H));localStorage.setItem(KEY+"_cur",cur);stErr=false;cloudSoon()}catch(e){stErr=true}};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
 const fmt=n=>String(+n.toFixed(1)).replace(".",",");
 const num=x=>{const n=parseFloat(String(x).replace(",","."));return isNaN(n)||n<0||n>2000?null:n};
@@ -755,10 +755,50 @@ async function doBackup(){const txt=JSON.stringify({app:"carnet-de-salle",v:1,da
  try{const f=new File([txt],name,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Sauvegarde Carnet de salle"});ok=true}}catch(e){if(e&&e.name=="AbortError"){bkMsg("Sauvegarde annulée");return}}
  if(!ok){try{const u=URL.createObjectURL(new Blob([txt],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);ok=true}catch(e){}}
  if(ok){try{localStorage.setItem(KEY+"_bk",today())}catch(e){}const l=app.querySelector(".bkl");if(l)l.textContent=bkLast();const w=app.querySelector(".bkw");if(w)w.remove();bkMsg("Sauvegarde créée : "+name)}else bkMsg("Sauvegarde impossible ici. Utilise la méthode manuelle ci-dessous.")}
-function doRestore(file){const r=new FileReader();r.onerror=()=>bkMsg("Lecture du fichier impossible");r.onload=()=>{let o,d;try{o=JSON.parse(r.result);d=o&&o.app=="carnet-de-salle"&&o.data?o.data:o;if(!d||typeof d!="object"||Array.isArray(d))throw 0}catch(e){bkMsg("Ce fichier n’est pas une sauvegarde valide");return}
- const n=Object.keys(d).filter(k=>/^n\./.test(k)).reduce((a,k)=>a+(Array.isArray(d[k])?d[k].length:0),0);
- if(!confirm("Remplacer les données de cet appareil par cette sauvegarde"+(o.date?" du "+new Date(o.date).toLocaleDateString("fr-FR"):"")+" ("+n+" séance"+(n>1?"s":"")+" enregistrée"+(n>1?"s":"")+") ?"))return;
- H=clean(d);if(o.draft&&typeof o.draft=="object"&&!Array.isArray(o.draft)){D=o.draft;try{localStorage.setItem(KEY+"_draft",JSON.stringify(D))}catch(e){}}if(typeof o.cur=="number"&&o.cur%1==0&&S[o.cur])cur=o.cur;applyX();store();render("Sauvegarde restaurée");window.scrollTo(0,document.body.scrollHeight)};r.readAsText(file)}
+function nSess(d){return Object.keys(d||{}).filter(k=>/^n\.\d+$/.test(k)).reduce((a,k)=>a+(Array.isArray(d[k])?d[k].length:0),0)}
+function pdS(d){try{return pd(String(d||""))||0}catch(e){return 0}}
+function mergeH(C,B){const R=JSON.parse(JSON.stringify(B)),has=nSess(C)>0,byD=(a,b,key)=>{const m=new Map();(Array.isArray(a)?a:[]).forEach(e=>{if(e&&e.d)m.set(key(e),e)});(Array.isArray(b)?b:[]).forEach(e=>{if(e&&e.d)m.set(key(e),e)});return[...m.values()].sort((x,y)=>pdS(x.d)-pdS(y.d))};
+ if(has)Object.keys(R).forEach(k=>{if(/^[xad]\./.test(k))delete R[k]});
+ Object.keys(C).forEach(k=>{const c=C[k],b=R[k];
+  if(b===undefined||b===null){R[k]=c;return}
+  if(/^h\./.test(k)||k=="w"||/^l\./.test(k))R[k]=byD(b,c,e=>e.d);
+  else if(k=="ft")R[k]=byD(b,c,e=>e.d+"|"+e.n);
+  else if(/^n\./.test(k))R[k]=[...new Set([].concat(b,c))].sort((x,y)=>pdS(x)-pdS(y));
+  else if(/^v\./.test(k))R[k]=pdS(c)>=pdS(b)?c:b;
+  else if(/^\d+\.\d+$/.test(k)||/^f\./.test(k))R[k]=c&&b&&pdS(b.d)>pdS(c.d)?b:c;
+  else if(/^z\./.test(k)&&b&&typeof b=="object"&&c&&typeof c=="object"){const o=Object.assign({},b);Object.keys(c).forEach(n=>{const x=o[n],y=c[n];o[n]=x&&y?{r:y.r&&x.r&&pdS(x.r.d)>pdS(y.r.d)?x.r:(y.r||x.r),h:byD(x.h,y.h,e=>e.d),t:y.t||x.t}:(y||x)});R[k]=o}
+  else if((k=="ml"||k=="mw")&&b&&typeof b=="object")R[k]=Object.assign({},b,c);
+  else R[k]=c});
+ return R}
+function applyBk(o,label){const d=o&&o.app=="carnet-de-salle"&&o.data?o.data:o;if(!d||typeof d!="object"||Array.isArray(d)){bkMsg("Ce fichier n’est pas une sauvegarde valide");return false}
+ const nb=nSess(d),nc=nSess(H),pl=n=>n+" séance"+(n>1?"s":"");
+ if(!confirm("Ajouter cette sauvegarde"+(o.date?" du "+new Date(o.date).toLocaleDateString("fr-FR"):"")+" ("+pl(nb)+") à ce téléphone"+(nc?" ("+pl(nc)+") ? Les séances des deux sont gardées.":" ?")))return false;
+ H=clean(mergeH(H,d));if(!nc&&typeof o.cur=="number"&&o.cur%1==0&&S[o.cur])cur=o.cur;applyX();store();render(label);window.scrollTo(0,document.body.scrollHeight);return true}
+function doRestore(file){const r=new FileReader();r.onerror=()=>bkMsg("Lecture du fichier impossible");r.onload=()=>{let o;try{o=JSON.parse(r.result)}catch(e){bkMsg("Ce fichier n’est pas une sauvegarde valide");return}applyBk(o,"Sauvegarde ajoutée")};r.readAsText(file)}
+var clT=null,clBusy=false,clErr="";
+function clUrl(){try{return localStorage.getItem(KEY+"_cloud")||""}catch(e){return""}}
+function clLast(){try{return localStorage.getItem(KEY+"_cld")||""}catch(e){return""}}
+function clLine(){if(clErr)return clErr;const d=clLast();return d?"Dernière copie sur ton Drive : le "+new Date(d).toLocaleString("fr-FR",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}):"Aucune copie sur ton Drive pour l’instant"}
+function clShow(){const l=document.getElementById("clst");if(l)l.textContent=clLine()}
+function clPayload(){return JSON.stringify({app:"carnet-de-salle",v:1,date:new Date().toISOString(),data:H,draft:D,cur:cur})}
+async function cloudSave(force){const u=clUrl();if(!u)return;if(clBusy){cloudSoon();return}clearTimeout(clT);clT=null;clBusy=true;
+ try{const r=await fetch(u,{method:"POST",body:clPayload(),cache:"no-store"}),j=await r.json();
+  if(j&&j.ok){try{localStorage.setItem(KEY+"_cld",new Date().toISOString())}catch(e){}clErr=""}
+  else clErr=j&&j.err=="vide"?"Copie refusée : ce téléphone est vide alors que ton Drive contient tes séances. Touche « Récupérer depuis Drive ».":"La dernière copie sur ton Drive a échoué. Nouvel essai à la prochaine modification."}
+ catch(e){clErr="Pas de connexion : la copie sur ton Drive se fera plus tard"}
+ clBusy=false;clShow();if(force)bkMsg(clErr||"Copie enregistrée sur ton Drive")}
+function cloudSoon(){if(!clUrl())return;clearTimeout(clT);clT=setTimeout(()=>cloudSave(),5000)}
+async function cloudGet(u){const r=await fetch(u+"?t="+Date.now(),{cache:"no-store"}),j=await r.json();if(!j||!j.ok)throw 0;return j.empty?null:j.backup}
+function bkOpen(m){const d=app.querySelector("details.bk");if(d){d.open=true;d.scrollIntoView({block:"nearest"})}if(m)bkMsg(m)}
+async function clActivate(){const i=document.getElementById("clu"),u=(i&&i.value||"").trim();
+ if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)){bkMsg("Ce lien ne ressemble pas au lien du script : il commence par https://script.google.com/macros/s/ et finit par /exec");return}
+ bkMsg("Vérification du lien…");let b;try{b=await cloudGet(u)}catch(e){bkMsg("Impossible de joindre ton script. Vérifie le lien, et que l’accès est réglé sur « Tout le monde »");return}
+ try{localStorage.setItem(KEY+"_cloud",u)}catch(e){}clErr="";
+ if(b&&nSess(b.data)>nSess(H)){render();bkOpen();if(applyBk(b,"Séances récupérées depuis ton Drive"))bkOpen();return}
+ render();bkOpen();cloudSave(true)}
+async function clRestore(){bkMsg("Lecture de ton Drive…");let b;try{b=await cloudGet(clUrl())}catch(e){bkMsg("Impossible de joindre ton Drive");return}if(!b){bkMsg("Aucune copie sur ton Drive pour l’instant");return}if(applyBk(b,"Séances récupérées depuis ton Drive"))bkOpen()}
+function clOff(){if(!confirm("Arrêter la copie automatique sur Google Drive ? Les copies déjà enregistrées restent sur ton Drive."))return;try{localStorage.removeItem(KEY+"_cloud");localStorage.removeItem(KEY+"_cld")}catch(e){}clErr="";render();bkOpen("Copie automatique arrêtée")}
+function clHtml(){const u=clUrl();return`<div class="clw"><p class="bkl"><b>Copie automatique sur Google Drive</b></p>`+(u?`<p class="bkl" id="clst">${clLine()}</p><div class="eb"><button class="r" id="cls">Copier maintenant</button><button class="r" id="clr">Récupérer depuis Drive</button></div><button class="r z clx" id="clx">Arrêter la copie automatique</button>`:`<p class="bkl">Colle le lien de ton script Google : chaque séance sera copiée toute seule sur ton Drive.</p><input id="clu" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec" aria-label="Lien du script Google"><div class="eb"><button class="r" id="cla">Activer</button></div>`)+`</div>`}
 function themeNow(){const t=document.documentElement.dataset.theme;return t=="light"||t=="dark"?t:""}
 function setTheme(t){const r=document.documentElement;if(t)r.dataset.theme=t;else delete r.dataset.theme;try{localStorage.setItem(KEY+"_theme",t||"auto")}catch(e){}
  document.querySelectorAll('meta[name="theme-color"]').forEach((m,i)=>{m.content=t?(t=="dark"?"#1F2937":"#EEF1F5"):(i?"#1F2937":"#EEF1F5")});
@@ -914,7 +954,7 @@ function render(msg){
   if(tag=="A2")h+=`</div>`});
  const gone=s[3].map((e,j)=>hid(cur,j)?`<button class="lk" data-eu="${j}">${esc(nmOf(e))}</button>`:"").filter(Boolean);
  h+=`<button class="r add" data-ea="1">Ajouter un exercice</button>`+(gone.length?`<p class="gone">Retirés de cette séance (touche un nom pour le remettre) : ${gone.join(", ")}</p>`:"");
- h+=`<div class="fin"><b>Finisher</b><p>${s[2]}</p></div><button id="sv">${H["v."+cur]==today()?"Séance validée (mettre à jour)":"Valider la séance"}</button><p class="note">${msg||""}</p><details class="bk"><summary>Sauvegarde et import de mes données</summary><p class="bkl">${bkLast()}</p><div class="eb"><button class="r" id="bks">Enregistrer une sauvegarde</button><button class="r" id="bkr">Restaurer un fichier</button></div><input type="file" id="bkf" accept=".json,application/json,text/plain" hidden><p class="bkl" id="bkm" role="status"></p><p class="bkl bkt">Méthode manuelle : copie ce texte pour le garder, ou colle une sauvegarde puis touche Importer.</p><textarea id="ex" rows="4" aria-label="Données au format texte">${esc(JSON.stringify(H))}</textarea><button id="im" class="r" style="margin-top:10px">Importer ces données</button></details><div class="thm"><span>Repos automatique</span><div class="seg">${[["1","Oui"],["0","Non"]].map(x=>`<button data-ar="${x[0]}" class="${(x[0]=="1")==AUTO?"on":""}" aria-pressed="${(x[0]=="1")==AUTO}">${x[1]}</button>`).join("")}</div></div>`+themeHtml();
+ h+=`<div class="fin"><b>Finisher</b><p>${s[2]}</p></div><button id="sv">${H["v."+cur]==today()?"Séance validée (mettre à jour)":"Valider la séance"}</button><p class="note">${msg||""}</p><details class="bk"><summary>Sauvegarde et import de mes données</summary>${clHtml()}<p class="bkl"><b>Fichier de sauvegarde</b></p><p class="bkl">${bkLast()}</p><div class="eb"><button class="r" id="bks">Enregistrer une sauvegarde</button><button class="r" id="bkr">Restaurer un fichier</button></div><input type="file" id="bkf" accept=".json,application/json,text/plain" hidden><p class="bkl" id="bkm" role="status"></p><p class="bkl bkt">Méthode manuelle : copie ce texte pour le garder, ou colle une sauvegarde puis touche Importer.</p><textarea id="ex" rows="4" aria-label="Données au format texte">${esc(JSON.stringify(H))}</textarea><button id="im" class="r" style="margin-top:10px">Importer ces données</button></details><div class="thm"><span>Repos automatique</span><div class="seg">${[["1","Oui"],["0","Non"]].map(x=>`<button data-ar="${x[0]}" class="${(x[0]=="1")==AUTO?"on":""}" aria-pressed="${(x[0]=="1")==AUTO}">${x[1]}</button>`).join("")}</div></div>`+themeHtml();
  app.innerHTML=h;const dr=D[cur];if(dr&&dr.d==today()&&Array.isArray(dr.v))app.querySelectorAll(".row").forEach((r,i)=>{const a=dr.v[i];if(Array.isArray(a)){r.querySelector(".wu").checked=!!a[0];r.querySelector(".kg").value=a[1];r.querySelector(".rp").value=a[2];const k2=r.querySelector(".kg2");if(k2&&a.length>3){k2.value=a[3];r.querySelector(".rp2").value=a[4]}}});upd()}
 let AUTO=true;try{AUTO=localStorage.getItem(KEY+"_auto")!=="0"}catch(e){}
 function autoRest(row){if(!AUTO||!row||row.dataset.rt||row.querySelector(".wu").checked)return;const p2=row.querySelector(".rp2");if(row.querySelector(".rp").value===""||(p2&&p2.value===""))return;const b=row.closest("section.c").querySelector(".r[data-s]");if(!b)return;const n=secs(b.dataset.s);if(n>0){row.dataset.rt="1";down(n)}}
@@ -931,7 +971,7 @@ function qfill(b){const row=b.closest(".row"),two=b.dataset.sd=="2",k=row.queryS
  autoRest(row)}
 function bkBanner(){let last=null,sz=null;try{last=localStorage.getItem(KEY+"_bk");sz=localStorage.getItem(KEY+"_bks")}catch(e){}
  const n=Object.keys(H).filter(k=>/^n\.\d+$/.test(k)).reduce((a,k)=>a+(Array.isArray(H[k])?H[k].length:0),0),ago=d=>Math.round((pd(today())-pd(d))/864e5);
- if(n<3||(last&&ago(last)<14)||(sz&&ago(sz)<7))return"";
+ const cl=clLast();if(n<3||(last&&ago(last)<14)||(sz&&ago(sz)<7)||(clUrl()&&cl&&Date.now()-new Date(cl)<7*864e5))return"";
  return`<section class="hx bkw"><h2>Pense à sauvegarder</h2><p>${last?`Ta dernière sauvegarde date de ${ago(last)} jours.`:"Tu n’as encore jamais fait de sauvegarde"} Tes séances ne sont enregistrées que dans ce téléphone.</p><div class="eb"><button class="r" id="bks2">Sauvegarder maintenant</button><button class="r z" data-bz="1">Plus tard</button></div></section>`}
 function side2(r){const k2=r.querySelector(".kg2");if(!k2)return null;const p2=r.querySelector(".rp2");return{kg:k2.value!==""?num(k2.value):(k2.dataset.ph!==""?+k2.dataset.ph:null),reps:rpn(p2.value),typed:k2.value!==""||p2.value!==""}}
 function upd(){if(!document.getElementById("pb"))return;
@@ -1029,6 +1069,7 @@ app.addEventListener("click",e=>{
  else if(t.id=="sv")save();
  else if(t.id=="bks")doBackup();
  else if(t.id=="bkr")document.getElementById("bkf").click();
+  else if(t.id=="cla")clActivate();else if(t.id=="cls")cloudSave(true);else if(t.id=="clr")clRestore();else if(t.id=="clx")clOff();
  else if(t.id=="im"){if(!confirm("Remplacer les données de cet appareil par ce texte ?"))return;try{const d=JSON.parse(document.getElementById("ex").value);if(d&&typeof d=="object"){H=clean(d&&d.app=="carnet-de-salle"&&d.data?d.data:d);applyX();store();render("Données importées")}}catch(x){render("Import impossible : le texte n’est pas valide")}}});
 app.addEventListener("input",e=>{const t=e.target;if(t.classList&&t.classList.contains("nt")){const k="t."+cur+"."+t.closest("section.c").dataset.j,v=t.value.trim();if(v)H[k]=v;else delete H[k];store();return}upd()});app.addEventListener("focusin",e=>{const t=e.target;if(t.classList&&(t.classList.contains("rp")||t.classList.contains("rp2")||t.classList.contains("kg")||t.classList.contains("kg2")))t.dataset.o=t.value});
 app.addEventListener("change",e=>{const t=e.target;if(t.id=="bkf"){const f=t.files&&t.files[0];if(f)doRestore(f);t.value="";return}upd();
@@ -1053,9 +1094,10 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)flush()});w
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&iv){if(!up)lock(true);tick()}});
 if(themeNow())setTheme(themeNow());
 try{render()}catch(e){try{D={};cur=0;render("Affichage réinitialisé après une erreur. Tes données enregistrées sont conservées.")}catch(e2){app.innerHTML='<p style="padding:24px">Erreur d’affichage. Tes données ne sont pas effacées : recharge la page.</p>'}}
-const APP_VER="2026-12-18.1";let SWR=null;
+const APP_VER="2026-12-19.1";let SWR=null;
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").then(r=>{SWR=r}).catch(()=>{});
 function chkUpd(){if(!navigator.onLine)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==APP_VER){document.getElementById("upd").hidden=false;if(SWR)SWR.update().catch(()=>{})}}).catch(()=>{})}
 document.getElementById("updb").addEventListener("click",()=>{try{flush()}catch(e){}const go=()=>location.reload();if(SWR)SWR.update().then(go,go);else go()});
-setTimeout(chkUpd,1500);document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")chkUpd()});
+setTimeout(chkUpd,1500);setTimeout(()=>{const c=clLast();if(clUrl()&&(!c||Date.now()-new Date(c)>864e5))cloudSave()},4000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="hidden"&&clT){clearTimeout(clT);clT=null;const u=clUrl(),b=clPayload();if(u)try{fetch(u,{method:"POST",body:b,keepalive:b.length<60000,cache:"no-store"}).catch(()=>{})}catch(e){}}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")chkUpd()});
 </script></body></html>

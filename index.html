@@ -791,7 +791,7 @@ function cloudSoon(){if(!clUrl())return;clearTimeout(clT);clT=setTimeout(()=>clo
 async function cloudGet(u){const r=await fetch(u+"?t="+Date.now(),{cache:"no-store"}),j=await r.json();if(!j||!j.ok)throw 0;return j.empty?null:j.backup}
 function clMsg(t){const m=document.getElementById("clm")||document.getElementById("bkm");if(m){m.textContent=t;m.scrollIntoView({block:"nearest"})}}
 function bkOpen(m){const d=app.querySelector("details.bk");if(d){d.open=true;d.scrollIntoView({block:"nearest"})}if(m)bkMsg(m)}
-async function clActivate(){const i=document.getElementById("clu"),raw=(i&&i.value||"").replace(/[\u200B-\u200D\uFEFF\u00A0\s]/g,""),m=raw.match(/https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/i),u=m?"https://script.google.com/macros/s/"+m[0].split("/")[5]+"/exec":"";
+async function clActivate(){const i=document.getElementById("clu"),raw=(i&&i.value||"").replace(/[\u200B-\u200D\uFEFF\u00A0\s]/g,""),m=raw.match(/AKfy[\w-]{20,}/),u=m?"https://script.google.com/macros/s/"+m[0]+"/exec":"";
  if(!u){clMsg("Ce lien ne ressemble pas au lien du script : il commence par https://script.google.com/macros/s/ et finit par /exec. Reçu : "+(raw.slice(0,70)||"(vide)"));return}
  const bt=document.getElementById("cla");if(bt){bt.disabled=true;bt.textContent="Vérification…"}clMsg("Vérification du lien, quelques secondes…");let b;try{b=await cloudGet(u)}catch(e){if(bt){bt.disabled=false;bt.textContent="Activer"}clMsg("Impossible de joindre ton script ("+(e&&e.message||"réponse invalide")+"). Vérifie ta connexion et réessaie.");return}
  try{localStorage.setItem(KEY+"_cloud",u)}catch(e){}clErr="";
@@ -1095,7 +1095,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)flush()});w
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&iv){if(!up)lock(true);tick()}});
 if(themeNow())setTheme(themeNow());
 try{render()}catch(e){try{D={};cur=0;render("Affichage réinitialisé après une erreur. Tes données enregistrées sont conservées.")}catch(e2){app.innerHTML='<p style="padding:24px">Erreur d’affichage. Tes données ne sont pas effacées : recharge la page.</p>'}}
-const APP_VER="2026-12-19.3";let SWR=null;
+const APP_VER="2026-12-19.4";let SWR=null;
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").then(r=>{SWR=r}).catch(()=>{});
 function chkUpd(){if(!navigator.onLine)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==APP_VER){document.getElementById("upd").hidden=false;if(SWR)SWR.update().catch(()=>{})}}).catch(()=>{})}
 document.getElementById("updb").addEventListener("click",()=>{try{flush()}catch(e){}const go=()=>location.reload();if(SWR)SWR.update().then(go,go);else go()});

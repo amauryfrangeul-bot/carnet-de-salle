@@ -411,6 +411,7 @@ const S=[
 const SEED={0:[[[36,50,57],10],[[43,50,57],7],[[24,26,28],12],0,0,[[14.7,19.3,21.6],8]],1:[[[40,60,80]],[[15,20,45]],[[0,2.5,5]],[[36,45,50]],[[4.5,6.8,6.8]],[[6.8,7.8]]],2:[[[32,32,32]],[[32,32,32]],0,0,0,[[8,10,12]],0],3:[[[14,16,20],4],[[4,6,6],14],[[29.3,34.3,38.3],10],[[5.7,4.8,2.5],8],0,0,0],4:[[[81,108,126],12],[[10,15,20],8],[[36,43,50],13],[[36,43,50],13],0,0],5:[[[23,29,29]],0,[[12,14.7,19]],[[12,14.7,17]],0,[[13.6,15.9,18]]],6:[[[20,25,30],10],[[23,27,32]],[[2,2,2],15],[[3.4,5.7,6.7]],0,[[4.5,5.5,6.8],7]]};
 const KEY="prog_perte_gras_v1",app=document.getElementById("app");
 let H={},cur=0,MODE="s",HS=0;
+const AL=k=>typeof k=="string"?k.replace(/^((?:[a-z]+\.)?)9(?=\.|$)/,"$14"):k,PX=o=>new Proxy(o,{get:(t,k)=>t[AL(k)],set:(t,k,v)=>{t[AL(k)]=v;return true},has:(t,k)=>AL(k) in t,deleteProperty:(t,k)=>{delete t[AL(k)];return true}});
 function clean(h){const o={},isO=x=>x&&typeof x=="object"&&!Array.isArray(x),isD=d=>typeof d=="string"&&/^\d{4}-\d{1,2}-\d{1,2}$/.test(d),okN=n=>typeof n=="number"&&isFinite(n)&&n>=0&&n<=2000,txt=(t,n)=>String(t).replace(/[<>]/g,"").slice(0,n);
  const side=a=>Array.isArray(a)?a.map(x=>Array.isArray(x)?[okN(x[0])?x[0]:null,okN(x[1])?x[1]:null]:[null,null]):null;
  const rc=r=>{if(!isO(r)||!okN(r.kg))return null;const q={kg:r.kg,reps:okN(r.reps)?r.reps:null,sets:Array.isArray(r.sets)&&r.sets.length&&r.sets.every(okN)?r.sets.slice(0,12):[r.kg]};if(Array.isArray(r.r))q.r=r.r.slice(0,12).map(x=>okN(x)?x:null);if(isD(r.d))q.d=r.d;const L=side(r.L),R=side(r.R);if(L&&R){q.L=L;q.R=R}if(/^[ecd]$/.test(r.f))q.f=r.f;return q};
@@ -435,7 +436,7 @@ function clean(h){const o={},isO=x=>x&&typeof x=="object"&&!Array.isArray(x),isD
   else if(k=="w"){if(Array.isArray(v))o.w=v.filter(e=>isO(e)&&isD(e.d)&&typeof e.kg=="number"&&e.kg>=30&&e.kg<=250).map(e=>({d:e.d,kg:e.kg}))}});
  return o}
 try{H=clean(JSON.parse(localStorage.getItem(KEY)||"{}"));cur=+localStorage.getItem(KEY+"_cur")||0}catch(e){H={}}
-if(!(cur>=0&&cur<10&&cur%1==0))cur=0;
+H=PX(H);if(!(cur>=0&&cur<10&&cur%1==0))cur=0;
 let D={};try{D=JSON.parse(localStorage.getItem(KEY+"_draft")||"{}")}catch(e){}
 if(!D||typeof D!="object"||Array.isArray(D))D={};
 const S0=S.map(s=>s[3].slice()),nmOf=e=>e.split("|")[0].replace(/^A[12] /,"");
@@ -493,6 +494,12 @@ if(!H["m.bc1"]){const k="7.4",on="Curl pupitre isolé",nn="Curl pupitre barre EZ
  const tn=new Date(),td=tn.getFullYear()+"-"+(tn.getMonth()+1)+"-"+tn.getDate();if(D[7]&&D[7].d!=td){delete D[7];try{localStorage.setItem(KEY+"_draft",JSON.stringify(D))}catch(e){}}
  H["m.bc1"]=1;try{localStorage.setItem(KEY,JSON.stringify(H))}catch(e){}}
 applyX();
+if(!H["m.fx1"]){const mv=(k,on,pred)=>{const h=H["h."+k];if(!Array.isArray(h))return;const old=h.filter(pred);if(!old.length)return;const keep=h.filter(e=>!pred(e)),z=H["z."+k]&&typeof H["z."+k]=="object"?H["z."+k]:{},q=z[on]||{r:null,h:[],t:null};q.h=(q.h||[]).concat(old).filter((e,i,a)=>a.findIndex(x=>x.d==e.d)==i);const r=H[k];if(r&&old.some(e=>e.d==r.d)){if(!q.r)q.r=r;delete H[k];if(H["f."+k]&&H["f."+k].d==r.d)delete H["f."+k]}else if(r&&r.p)r.p=null;z[on]=q;H["z."+k]=z;if(keep.length)H["h."+k]=keep;else delete H["h."+k]};
+ const dn=x=>{const a=String(x).split("-");return new Date(+a[0],+a[1]-1,+a[2])};mv("4.5","Crunch machine",e=>e&&e.kg>=40&&dn(e.d)<=dn("2026-12-12"));
+ mv("3.5","Extension triceps poulie haute",e=>e&&e.d=="2026-12-11"&&e.kg>=13);
+ mv("7.1","Rowing machine léger",e=>e&&e.d=="2026-11-26");
+ H["m.fx1"]=1;try{localStorage.setItem(KEY,JSON.stringify(H))}catch(e){}}
+if(!H["m.po1"]){const d=D&&D[0];if(d&&d.d=="2026-12-21"&&Array.isArray(d.v)&&d.v.length>=24){const e=x=>!x||(!x[1]&&!x[2]);if(e(d.v[21])&&e(d.v[22])){d.v[21]=[0,"19,3","15"];d.v[22]=[0,"21,6","12"];try{localStorage.setItem(KEY+"_draft",JSON.stringify(D))}catch(e){}}}H["m.po1"]=1;try{localStorage.setItem(KEY,JSON.stringify(H))}catch(e){}}
 const today=()=>{const t=new Date();return t.getFullYear()+"-"+(t.getMonth()+1)+"-"+t.getDate()};
 let tv=null,skip=false;
 function saveDraft(){const v=[...app.querySelectorAll(".row")].map(r=>[r.querySelector(".wu").checked?1:0,r.querySelector(".kg").value,r.querySelector(".rp").value].concat(r.querySelector(".kg2")?[r.querySelector(".kg2").value,r.querySelector(".rp2").value]:[]));D[cur]={d:today(),v};try{localStorage.setItem(KEY+"_draft",JSON.stringify(D))}catch(e){}}
@@ -507,7 +514,7 @@ const DB=/haltère|curl marteau(?! poulie| corde)|curl incliné|élévations lat
 function stepOf(e){const p=e.split("|"),v=parseFloat(p[5]);return v>0?v:(DB.test(nmOf(e))?2:0)}
 const inc0=kg=>kg<15?1:2.5;
 function inc(kg,st,lad){if(lad&&lad.exact){const u=lad.find(v=>v>kg+.01);return u?Math.round((u-kg)*100)/100:0}if(st)return st;const d=inc0(kg);if(lad&&lad.length>1){const up=lad.filter(v=>v>kg+.01);if(up.length&&up[0]-kg<=Math.max(10,3*d))return Math.round((up[0]-kg)*10)/10;const g=lad.bar&&lad.tg?lad.tg:lad;let m=99;for(let i=1;i<g.length;i++){const x=g[i]-g[i-1];if(x>=.4&&x<m)m=x}if(m<=10)return Math.round(m*10)/10}return d}
-const PILE_DOS=[9,14,18,23,29,36,43,50,57,64,70,77,84,90,97,104],MDEF={"Tirage vertical lourd":PILE_DOS,"Tirage vertical supination":PILE_DOS,"Tirage vertical contrôle":PILE_DOS,"Tirage vertical léger":PILE_DOS,"Rowing assis poulie":PILE_DOS,"Rowing poulie prise large":PILE_DOS,"Rowing léger":PILE_DOS,"Curl marteau corde (dégressif)":PILE_DOS,"Tirage horizontal prise serrée":PILE_DOS,"Crunch poulie haute":PILE_DOS};
+const PILE_DOS=[9,14,18,23,29,36,43,50,57,63,70,77,84,90,97,104],PILE_POULIE=[1.1,3.4,5.7,7.9,10.2,12.5,14.7,17,19.3,21.6,23.8,26.1,28.4,30.6,32.9],MDEF={"Pullover poulie haute (corde)":PILE_POULIE,"Tirage vertical lourd":PILE_DOS,"Tirage vertical supination":PILE_DOS,"Tirage vertical contrôle":PILE_DOS,"Tirage vertical léger":PILE_DOS,"Rowing assis poulie":PILE_DOS,"Rowing poulie prise large":PILE_DOS,"Rowing léger":PILE_DOS,"Curl marteau corde (dégressif)":PILE_DOS,"Tirage horizontal prise serrée":PILE_DOS,"Crunch poulie haute":PILE_DOS};
 function machOf(i,j){const a=H["k."+i+"."+j];if(Array.isArray(a)&&a.length>1)return a;const e=S[i]&&S[i][3]&&S[i][3][j];const d=e&&MDEF[nmOf(e)];return d&&d.length>1?d:null}
 function parseM(t){t=String(t||"").toLowerCase().replace(/kg/g,"").replace(/(\d),(\d)/g,"$1.$2").trim();if(!t)return[];let v=[],ex=[];
  for(const p of t.split(/[;,\n]+/).map(x=>x.trim()).filter(Boolean)){let m;
@@ -773,7 +780,7 @@ function mergeH(C,B){const R=JSON.parse(JSON.stringify(B)),has=nSess(C)>0,byD=(a
 function applyBk(o,label){const d=o&&o.app=="carnet-de-salle"&&o.data?o.data:o;if(!d||typeof d!="object"||Array.isArray(d)){bkMsg("Ce fichier n’est pas une sauvegarde valide");return false}
  const nb=nSess(d),nc=nSess(H),pl=n=>n+" séance"+(n>1?"s":"");
  if(!confirm("Ajouter cette sauvegarde"+(o.date?" du "+new Date(o.date).toLocaleDateString("fr-FR"):"")+" ("+pl(nb)+") à ce téléphone"+(nc?" ("+pl(nc)+") ? Les séances des deux sont gardées.":" ?")))return false;
- H=clean(mergeH(H,d));if(!nc&&typeof o.cur=="number"&&o.cur%1==0&&S[o.cur])cur=o.cur;applyX();store();render(label);window.scrollTo(0,document.body.scrollHeight);return true}
+ H=PX(clean(mergeH(H,d)));if(!nc&&typeof o.cur=="number"&&o.cur%1==0&&S[o.cur])cur=o.cur;applyX();store();render(label);window.scrollTo(0,document.body.scrollHeight);return true}
 function doRestore(file){const r=new FileReader();r.onerror=()=>bkMsg("Lecture du fichier impossible");r.onload=()=>{let o;try{o=JSON.parse(r.result)}catch(e){bkMsg("Ce fichier n’est pas une sauvegarde valide");return}applyBk(o,"Sauvegarde ajoutée")};r.readAsText(file)}
 var clT=null,clBusy=false,clErr="";
 function clUrl(){try{return localStorage.getItem(KEY+"_cloud")||""}catch(e){return""}}
@@ -923,9 +930,9 @@ function logHtml(i){const lg=Array.isArray(H["l."+i])?H["l."+i]:[],by={};lg.forE
    return`<li><b>${esc(e.n)}</b><span>${v}${e.top?" <i>(série la plus lourde)</i>":""}${e.f?` <i>· ${FE[e.f]}</i>`:""}</span></li>`}).join("");
   return`<details class="lgd"${k==0?" open":""}><summary>${ucf(dt)}<small>${x.e.length} exercice${x.e.length>1?"s":""}</small></summary><ul>${li}</ul></details>`}).join("");
  return`<section class="hx"><h2>Toutes tes séances</h2><p>Touche une date pour voir le détail, série par série (en kg × reps).</p>${it}</section>`}
-function histHtml(){
+function histHtml(){if(HS==9)HS=4;
  const n=(H["n."+HS]||[]).length;
- let h=bilanHtml()+`<div class="chips">${S.map((x,i)=>`<button data-hs="${i}" class="${i==HS?"on":""}">${i<5?"S1":"S2"} ${x[1]}</button>`).join("")}</div>`;
+ let h=bilanHtml()+`<div class="chips">${S.map((x,i)=>i==9?"":`<button data-hs="${i}" class="${i==HS?"on":""}">${i==4?"":i<5?"S1 ":"S2 "}${x[1]}</button>`).join("")}</div>`;
  h+=`<div class="hero h2"><h2 class="ht">${S[HS][1]}</h2><p class="sub">${S[HS][0]}</p><p class="pc">${n} séance${n>1?"s":""} enregistrée${n>1?"s":""}</p></div>`+logHtml(HS);
  S[HS][3].forEach((e,j)=>{if(hid(HS,j))return;
   const nm=e.split("|")[0].replace(/^A[12] /,""),hs=H["h."+HS+"."+j]||[],l=hs[hs.length-1],pr=prOf(HS,j),nt=H["t."+HS+"."+j];
@@ -1071,7 +1078,7 @@ app.addEventListener("click",e=>{
  else if(t.id=="bks")doBackup();
  else if(t.id=="bkr")document.getElementById("bkf").click();
   else if(t.id=="cla")clActivate();else if(t.id=="cls")cloudSave(true);else if(t.id=="clr")clRestore();else if(t.id=="clx")clOff();
- else if(t.id=="im"){if(!confirm("Remplacer les données de cet appareil par ce texte ?"))return;try{const d=JSON.parse(document.getElementById("ex").value);if(d&&typeof d=="object"){H=clean(d&&d.app=="carnet-de-salle"&&d.data?d.data:d);applyX();store();render("Données importées")}}catch(x){render("Import impossible : le texte n’est pas valide")}}});
+ else if(t.id=="im"){if(!confirm("Remplacer les données de cet appareil par ce texte ?"))return;try{const d=JSON.parse(document.getElementById("ex").value);if(d&&typeof d=="object"){H=PX(clean(d&&d.app=="carnet-de-salle"&&d.data?d.data:d));applyX();store();render("Données importées")}}catch(x){render("Import impossible : le texte n’est pas valide")}}});
 app.addEventListener("input",e=>{const t=e.target;if(t.classList&&t.classList.contains("nt")){const k="t."+cur+"."+t.closest("section.c").dataset.j,v=t.value.trim();if(v)H[k]=v;else delete H[k];store();return}upd()});app.addEventListener("focusin",e=>{const t=e.target;if(t.classList&&(t.classList.contains("rp")||t.classList.contains("rp2")||t.classList.contains("kg")||t.classList.contains("kg2")))t.dataset.o=t.value});
 app.addEventListener("change",e=>{const t=e.target;if(t.id=="bkf"){const f=t.files&&t.files[0];if(f)doRestore(f);t.value="";return}upd();
  if(t.classList&&/\b(rp2?|kg2?)\b/.test(t.className)&&t.value!==""&&(t.classList.contains("rp")||t.classList.contains("rp2")?t.dataset.o==="":true))autoRest(t.closest(".row"))});
@@ -1095,7 +1102,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)flush()});w
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&iv){if(!up)lock(true);tick()}});
 if(themeNow())setTheme(themeNow());
 try{render()}catch(e){try{D={};cur=0;render("Affichage réinitialisé après une erreur. Tes données enregistrées sont conservées.")}catch(e2){app.innerHTML='<p style="padding:24px">Erreur d’affichage. Tes données ne sont pas effacées : recharge la page.</p>'}}
-const APP_VER="2026-12-19.5";let SWR=null;
+const APP_VER="2026-12-21.1";let SWR=null;
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").then(r=>{SWR=r}).catch(()=>{});
 function chkUpd(){if(!navigator.onLine)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==APP_VER){document.getElementById("upd").hidden=false;if(SWR)SWR.update().catch(()=>{})}}).catch(()=>{})}
 document.getElementById("updb").addEventListener("click",()=>{try{flush()}catch(e){}const go=()=>location.reload();if(SWR)SWR.update().then(go,go);else go()});

@@ -507,6 +507,11 @@ function arcH(k,on,pred){const h=H["h."+k],r=H[k],old=Array.isArray(h)?h.filter(
  if(!H["m.pd1"]){const old=e=>dnD(e.d)<dnD("2026-12-22");arcH("1.3","Pec deck (ancienne position)",old);arcH("6.1","Pec deck (ancienne position)",old);H["m.pd1"]=1;ch=true}
  if(!H["m.pl1"]){arcH("1.2","Pompes lestées",e=>!!e.d);["x.","d.","k."].forEach(p=>{delete H[p+"1.2"]});if(D&&D[1]){delete D[1];try{localStorage.setItem(KEY+"_draft",JSON.stringify(D))}catch(e){}}H["m.pl1"]=1;ch=true}
  if(!H["m.bo1"]){const P=["","h.","t.","f.","x.","z.","d.","k."],from=[2,0,1];P.forEach(p=>{const t=[0,1,2].map(j=>H[p+"2."+j]);[0,1,2].forEach(n=>{const v=t[from[n]];if(v===undefined)delete H[p+"2."+n];else H[p+"2."+n]=v})});if(D&&D[2]){delete D[2];try{localStorage.setItem(KEY+"_draft",JSON.stringify(D))}catch(e){}}H["m.bo1"]=1;ch=true}
+ {const before=JSON.stringify(H),av=e=>dnD(e.d)<dnD("2026-12-23"),pd=e=>dnD(e.d)<dnD("2026-12-22");
+  arcH("1.0","Presse à pecs convergente (ancienne position)",e=>e.d=="2026-11-17");arcH("1.1","Développé incliné machine (ancienne position)",e=>e.d=="2026-11-17");arcH("6.0","Presse à pecs convergente légère (ancienne position)",e=>e.d=="2026-11-24");
+  arcH("1.3","Pec deck (ancienne position)",pd);arcH("6.1","Pec deck (ancienne position)",pd);arcH("1.2","Pompes lestées",pd);
+  arcH("2.1","Tirage vertical supination (avant le curl EZ)",av);arcH("2.2","Rowing léger (avant le curl EZ)",av);
+  if(JSON.stringify(H)!==before)ch=true}
  if(ch)sv()}
 const today=()=>{const t=new Date();return t.getFullYear()+"-"+(t.getMonth()+1)+"-"+t.getDate()};
 let tv=null,skip=false;
@@ -1112,7 +1117,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)flush()});w
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&iv){if(!up)lock(true);tick()}});
 if(themeNow())setTheme(themeNow());
 try{render()}catch(e){try{D={};cur=0;render("Affichage réinitialisé après une erreur. Tes données enregistrées sont conservées.")}catch(e2){app.innerHTML='<p style="padding:24px">Erreur d’affichage. Tes données ne sont pas effacées : recharge la page.</p>'}}
-const APP_VER="2026-12-23.1";let SWR=null;
+const APP_VER="2026-12-23.3";let SWR=null;
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").then(r=>{SWR=r}).catch(()=>{});
 function chkUpd(){if(!navigator.onLine)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==APP_VER){document.getElementById("upd").hidden=false;if(SWR)SWR.update().catch(()=>{})}}).catch(()=>{})}
 document.getElementById("updb").addEventListener("click",()=>{try{flush()}catch(e){}const go=()=>location.reload();if(SWR)SWR.update().then(go,go);else go()});

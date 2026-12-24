@@ -134,7 +134,7 @@ input.nt:focus{outline:0;box-shadow:0 0 0 2px var(--acc)}
 #sv{width:100%;margin-top:20px;height:52px;border-radius:14px;background:var(--acc);color:var(--onacc);font-weight:600;font-size:17px}
 .note{text-align:center;color:var(--ok);font-weight:600;font-size:15px;margin:12px 0 0;min-height:1.4em}
 details.bk{margin-top:8px;background:var(--card);border-radius:14px;padding:12px 16px;font-size:15px;box-shadow:var(--sh)}
-details.bk summary{color:var(--ink);font-weight:400} #clu{width:100%;margin-top:8px;height:44px;padding:0 12px;border:0;border-radius:10px;background:var(--fill);color:var(--ink);font-size:15px} .clw{padding-bottom:12px;margin-bottom:4px;border-bottom:1px solid var(--fill)} .clx{display:block;margin-top:4px}
+details.bk summary{color:var(--ink);font-weight:400} #clu,.clin{width:100%;margin-top:8px;height:44px;padding:0 12px;border:0;border-radius:10px;background:var(--fill);color:var(--ink);font-size:15px} .clw{padding-bottom:12px;margin-bottom:4px;border-bottom:1px solid var(--fill)} .clx{display:block;margin-top:4px}
 .bkl{margin:12px 0 0;font-size:14px;color:var(--mut)}
 .bkl:empty{display:none}
 .bkt{margin-top:20px;padding-top:12px;border-top:.5px solid var(--rule)}
@@ -440,7 +440,9 @@ function clean(h){const o={},isO=x=>x&&typeof x=="object"&&!Array.isArray(x),isD
   else if(k=="mw"){if(isO(v)){const q={};Object.keys(v).filter(d=>isD(d)&&/^[bcv]$/.test(v[d])).sort((x,y)=>pd(y)-pd(x)).slice(0,40).forEach(d=>q[d]=v[d]);if(Object.keys(q).length)o.mw=q}}
   else if(k=="w"){if(Array.isArray(v))o.w=v.filter(e=>isO(e)&&isD(e.d)&&typeof e.kg=="number"&&e.kg>=30&&e.kg<=250).map(e=>({d:e.d,kg:e.kg}))}});
  return o}
-try{H=clean(JSON.parse(localStorage.getItem(KEY)||"{}"));cur=+localStorage.getItem(KEY+"_cur")||0}catch(e){H={}}
+let RAW=null,HEALED=0;try{RAW=localStorage.getItem(KEY)}catch(e){}
+try{H=clean(JSON.parse(RAW||"{}"));cur=+localStorage.getItem(KEY+"_cur")||0}catch(e){H={};try{if(RAW)localStorage.setItem(KEY+"_bad_"+Date.now(),RAW)}catch(x){}}
+try{const bs=localStorage.getItem(KEY+"_best");if(bs){const B=clean(JSON.parse(bs)),nb=nSess(B),nh=nSess(H);if(nb>nh){H=clean(mergeH(H,B));HEALED=nSess(H)-nh}}}catch(e){}
 H=PX(H);if(!(cur>=0&&cur<10&&cur%1==0))cur=0;
 let D={};try{D=JSON.parse(localStorage.getItem(KEY+"_draft")||"{}")}catch(e){}
 if(!D||typeof D!="object"||Array.isArray(D))D={};
@@ -521,7 +523,7 @@ function arcH(k,on,pred){const h=H["h."+k],r=H[k],old=Array.isArray(h)?h.filter(
 const today=()=>{const t=new Date();return t.getFullYear()+"-"+(t.getMonth()+1)+"-"+t.getDate()};
 let tv=null,skip=false;
 function saveDraft(){const v=[...app.querySelectorAll(".row")].map(r=>[r.querySelector(".wu").checked?1:0,r.querySelector(".kg").value,r.querySelector(".rp").value].concat(r.querySelector(".kg2")?[r.querySelector(".kg2").value,r.querySelector(".rp2").value]:[]));D[cur]={d:today(),v};try{localStorage.setItem(KEY+"_draft",JSON.stringify(D))}catch(e){}}
-let stErr=false;const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(H));localStorage.setItem(KEY+"_cur",cur);stErr=false;cloudSoon()}catch(e){stErr=true}};
+let stErr=false;const store=()=>{try{const j=JSON.stringify(H);localStorage.setItem(KEY,j);localStorage.setItem(KEY+"_cur",cur);stErr=false;const n=nSess(H);if(n>=(+localStorage.getItem(KEY+"_bn")||0)){try{localStorage.setItem(KEY+"_best",j);localStorage.setItem(KEY+"_bn",n)}catch(e){}idbPut(j)}cloudSoon()}catch(e){stErr=true}};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
 const fmt=n=>String(+n.toFixed(1)).replace(".",",");
 const num=x=>{const n=parseFloat(String(x).replace(",","."));return isNaN(n)||n<0||n>2000?null:n};
@@ -782,8 +784,15 @@ async function doBackup(){const txt=JSON.stringify({app:"carnet-de-salle",v:1,da
  try{const f=new File([txt],name,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Sauvegarde Carnet de salle"});ok=true}}catch(e){if(e&&e.name=="AbortError"){bkMsg("Sauvegarde annulée");return}}
  if(!ok){try{const u=URL.createObjectURL(new Blob([txt],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);ok=true}catch(e){}}
  if(ok){try{localStorage.setItem(KEY+"_bk",today())}catch(e){}const l=app.querySelector(".bkl");if(l)l.textContent=bkLast();const w=app.querySelector(".bkw");if(w)w.remove();bkMsg("Sauvegarde créée : "+name)}else bkMsg("Sauvegarde impossible ici. Utilise la méthode manuelle ci-dessous.")}
+function idbDo(mode,f){return new Promise(res=>{try{const q=indexedDB.open("carnet",1);q.onupgradeneeded=()=>q.result.createObjectStore("kv");q.onsuccess=()=>{try{const t=q.result.transaction("kv",mode),st=t.objectStore("kv"),r=f(st);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>res(null)}catch(e){res(null)}};q.onerror=()=>res(null)}catch(e){res(null)}})}
+function idbPut(j){idbDo("readwrite",st=>st.put(j,"best"))}
+function healWith(B,src){if(!B||typeof B!="object")return 0;const nb=nSess(B),nh=nSess(H);if(nb<=nh)return 0;H=PX(clean(mergeH(H,B)));applyX();store();return nSess(H)-nh}
+async function healAll(){let g=0;try{const j=await idbDo("readonly",st=>st.get("best"));if(j)g+=healWith(JSON.parse(j),"idb")}catch(e){}
+ const u=clUrl();if(u){try{const b=await cloudGet(u);if(b&&b.data){const n=healWith(b.data,"drive");g+=n;if(n&&b.draft&&typeof b.draft=="object"){Object.keys(b.draft).forEach(k=>{const x=b.draft[k];if(!D[k]&&x&&x.d==today())D[k]=x});try{localStorage.setItem(KEY+"_draft",JSON.stringify(D))}catch(e){}}}}catch(e){}}
+ if(g)render(`${g} séance${g>1?"s":""} récupérée${g>1?"s":""} automatiquement`);return g}
+function emptyHtml(){if(nSess(H)>0||clUrl())return"";return`<section class="hx bkw"><h2>Ton appli est vide ?</h2><p>Si tu avais activé la copie sur Google Drive, colle ton lien ici pour récupérer toutes tes séances.</p><input id="clu0" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Touche ici, puis colle le lien" aria-label="Lien du script Google" class="clin"><div class="eb"><button class="r" data-cla="clu0">Récupérer mes séances</button></div><p class="bkl" id="clm0" role="status"></p></section>`}
 function nSess(d){return Object.keys(d||{}).filter(k=>/^n\.\d+$/.test(k)).reduce((a,k)=>a+(Array.isArray(d[k])?d[k].length:0),0)}
-function pdS(d){try{return pd(String(d||""))||0}catch(e){return 0}}
+function pdS(d){const a=String(d||"").split("-");return a.length==3?+new Date(+a[0],+a[1]-1,+a[2])||0:0}
 function mergeH(C,B){const R=JSON.parse(JSON.stringify(B)),has=nSess(C)>0,byD=(a,b,key)=>{const m=new Map();(Array.isArray(a)?a:[]).forEach(e=>{if(e&&e.d)m.set(key(e),e)});(Array.isArray(b)?b:[]).forEach(e=>{if(e&&e.d)m.set(key(e),e)});return[...m.values()].sort((x,y)=>pdS(x.d)-pdS(y.d))};
  if(has)Object.keys(R).forEach(k=>{if(/^[xad]\./.test(k))delete R[k]});
  Object.keys(C).forEach(k=>{const c=C[k],b=R[k];
@@ -812,14 +821,14 @@ function clPayload(){return JSON.stringify({app:"carnet-de-salle",v:1,date:new D
 async function cloudSave(force){const u=clUrl();if(!u)return;if(clBusy){cloudSoon();return}clearTimeout(clT);clT=null;clBusy=true;
  try{const r=await fetch(u,{method:"POST",body:clPayload(),cache:"no-store"}),j=await r.json();
   if(j&&j.ok){try{localStorage.setItem(KEY+"_cld",new Date().toISOString())}catch(e){}clErr=""}
-  else clErr=j&&(j.err=="vide"||j.err=="moins")?"Copie refusée : ton Drive contient "+(j.drive||"plus de")+" séances et ce téléphone "+(j.n!=null?j.n:"moins")+". Touche « Récupérer depuis Drive » pour tout rassembler.":"La dernière copie sur ton Drive a échoué. Nouvel essai à la prochaine modification."}
+  else{if(j&&(j.err=="vide"||j.err=="moins"))setTimeout(healAll,300);clErr=j&&(j.err=="vide"||j.err=="moins")?"Copie refusée : ton Drive contient "+(j.drive||"plus de")+" séances et ce téléphone "+(j.n!=null?j.n:"moins")+". Touche « Récupérer depuis Drive » pour tout rassembler.":"La dernière copie sur ton Drive a échoué. Nouvel essai à la prochaine modification."}}
  catch(e){clErr="Copie sur ton Drive impossible pour l’instant ("+(e&&e.message||"erreur")+"). Nouvel essai à la prochaine modification."}
  clBusy=false;clShow();if(force)clMsg(clErr||"Copie enregistrée sur ton Drive")}
 function cloudSoon(){if(!clUrl())return;clearTimeout(clT);clT=setTimeout(()=>cloudSave(),5000)}
 async function cloudGet(u){const r=await fetch(u+"?t="+Date.now(),{cache:"no-store"}),j=await r.json();if(!j||!j.ok)throw 0;return j.empty?null:j.backup}
-function clMsg(t){const m=document.getElementById("clm")||document.getElementById("bkm");if(m){m.textContent=t;m.scrollIntoView({block:"nearest"})}}
+function clMsg(t){const m=document.getElementById("clm")||document.getElementById("clm0")||document.getElementById("bkm");if(m){m.textContent=t;m.scrollIntoView({block:"nearest"})}}
 function bkOpen(m){const d=app.querySelector("details.bk");if(d){d.open=true;d.scrollIntoView({block:"nearest"})}if(m)bkMsg(m)}
-async function clActivate(){const i=document.getElementById("clu"),raw=(i&&i.value||"").replace(/[\u200B-\u200D\uFEFF\u00A0\s]/g,""),m=raw.match(/AKfy[\w-]{20,}/),u=m?"https://script.google.com/macros/s/"+m[0]+"/exec":"";
+async function clActivate(id){id=id||"clu";const i=document.getElementById(id),raw=(i&&i.value||"").replace(/[\u200B-\u200D\uFEFF\u00A0\s]/g,""),m=raw.match(/AKfy[\w-]{20,}/),u=m?"https://script.google.com/macros/s/"+m[0]+"/exec":"";
  if(!u){clMsg("Ce lien ne ressemble pas au lien du script : il commence par https://script.google.com/macros/s/ et finit par /exec. Reçu : "+(raw.slice(0,70)||"(vide)"));return}
  const bt=document.getElementById("cla");if(bt){bt.disabled=true;bt.textContent="Vérification…"}clMsg("Vérification du lien, quelques secondes…");let b;try{b=await cloudGet(u)}catch(e){if(bt){bt.disabled=false;bt.textContent="Activer"}clMsg("Impossible de joindre ton script ("+(e&&e.message||"réponse invalide")+"). Vérifie ta connexion et réessaie.");return}
  try{localStorage.setItem(KEY+"_cloud",u)}catch(e){}clErr="";
@@ -985,7 +994,7 @@ function render(msg){
  const s=S[cur],wk=cur<5?0:1;
  let h=tabs+`<div class="seg">${["Semaine 1","Semaine 2"].map((t,i)=>`<button data-w="${i}" class="${i==wk?"on":""}">${t}</button>`).join("")}</div>`;
  h+=`<div class="chips">${S.slice(wk*5,wk*5+5).map((x,k)=>`<button data-c="${wk*5+k}" class="${wk*5+k==cur?"on":""}">${x[1]}${H["v."+(wk*5+k)]==today()?`<span class="fa"><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>fait</span>`:""}</button>`).join("")}</div>`;
- h+=`<div class="hero"><h2 class="ht">${s[1]}</h2><p class="sub">${s[0]}</p><div class="bar"><i id="pb"></i></div><p class="pc" id="pt"></p><p class="pc" id="sm"></p><p class="pc" id="nxs" hidden>Prochaine séance : <button class="lk" data-c="${(cur+1)%10}">${S[(cur+1)%10][0]}, ${S[(cur+1)%10][1]}</button></p></div>`+vacNote()+bkBanner();
+ h+=`<div class="hero"><h2 class="ht">${s[1]}</h2><p class="sub">${s[0]}</p><div class="bar"><i id="pb"></i></div><p class="pc" id="pt"></p><p class="pc" id="sm"></p><p class="pc" id="nxs" hidden>Prochaine séance : <button class="lk" data-c="${(cur+1)%10}">${S[(cur+1)%10][0]}, ${S[(cur+1)%10][1]}</button></p></div>`+emptyHtml()+vacNote()+bkBanner();
  s[3].forEach((e,j)=>{if(hid(cur,j))return;
   const p=e.split("|"),m=p[0].match(/^(A[12]) (.*)/),nm=m?m[2]:p[0];let tag=m?m[1]:"";
   if(tag=="A1"&&(hid(cur,j+1)||!/^A2 /.test(s[3][j+1]||"")))tag="";
@@ -1111,7 +1120,7 @@ app.addEventListener("click",e=>{
  else if(t.id=="bks")doBackup();
  else if(t.id=="bkr")document.getElementById("bkf").click();
   else if(t.id=="vaa")vacAdd();else if(t.dataset.vad!==undefined){const [a,b]=t.dataset.vad.split("|");H.vac=vacs().filter(v=>!(v.a==a&&v.b==b));store();rr()}
-  else if(t.id=="cla")clActivate();else if(t.id=="cls")cloudSave(true);else if(t.id=="clr")clRestore();else if(t.id=="clx")clOff();
+  else if(t.id=="cla")clActivate();else if(t.dataset.cla)clActivate(t.dataset.cla);else if(t.id=="cls")cloudSave(true);else if(t.id=="clr")clRestore();else if(t.id=="clx")clOff();
  else if(t.id=="im"){if(!confirm("Remplacer les données de cet appareil par ce texte ?"))return;try{const d=JSON.parse(document.getElementById("ex").value);if(d&&typeof d=="object"){H=PX(clean(d&&d.app=="carnet-de-salle"&&d.data?d.data:d));applyX();store();render("Données importées")}}catch(x){render("Import impossible : le texte n’est pas valide")}}});
 app.addEventListener("input",e=>{const t=e.target;if(t.classList&&t.classList.contains("nt")){const k="t."+cur+"."+t.closest("section.c").dataset.j,v=t.value.trim();if(v)H[k]=v;else delete H[k];store();return}upd()});app.addEventListener("focusin",e=>{const t=e.target;if(t.classList&&(t.classList.contains("rp")||t.classList.contains("rp2")||t.classList.contains("kg")||t.classList.contains("kg2")))t.dataset.o=t.value});
 app.addEventListener("change",e=>{const t=e.target;if(t.id=="bkf"){const f=t.files&&t.files[0];if(f)doRestore(f);t.value="";return}upd();
@@ -1136,10 +1145,10 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)flush()});w
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&iv){if(!up)lock(true);tick()}});
 if(themeNow())setTheme(themeNow());
 try{render()}catch(e){try{D={};cur=0;render("Affichage réinitialisé après une erreur. Tes données enregistrées sont conservées.")}catch(e2){app.innerHTML='<p style="padding:24px">Erreur d’affichage. Tes données ne sont pas effacées : recharge la page.</p>'}}
-const APP_VER="2026-12-24.2";let SWR=null;
+const APP_VER="2026-12-24.3";let SWR=null;
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").then(r=>{SWR=r}).catch(()=>{});
 function chkUpd(){if(!navigator.onLine)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==APP_VER){document.getElementById("upd").hidden=false;if(SWR)SWR.update().catch(()=>{})}}).catch(()=>{})}
 document.getElementById("updb").addEventListener("click",()=>{try{flush()}catch(e){}const go=()=>location.reload();if(SWR)SWR.update().then(go,go);else go()});
-setTimeout(chkUpd,1500);setTimeout(()=>{const c=clLast();if(clUrl()&&(!c||Date.now()-new Date(c)>864e5))cloudSave()},4000);
+setTimeout(chkUpd,1500);setTimeout(async()=>{await healAll();const c=clLast();if(clUrl()&&(!c||Date.now()-new Date(c)>864e5))cloudSave()},1500);if(HEALED)setTimeout(()=>{store();render(`${HEALED} séance${HEALED>1?"s":""} récupérée${HEALED>1?"s":""} automatiquement`)},50);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="hidden"&&clT){clearTimeout(clT);clT=null;const u=clUrl(),b=clPayload();if(u)try{fetch(u,{method:"POST",body:b,keepalive:b.length<60000,cache:"no-store"}).catch(()=>{})}catch(e){}}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")chkUpd()});
 </script></body></html>

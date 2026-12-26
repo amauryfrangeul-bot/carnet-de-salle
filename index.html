@@ -401,7 +401,7 @@ details.bk summary{font-size:17px;font-weight:600}
 <div id="tm"><button id="tu" aria-label="Chrono"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 3h5M12 3v3"/></svg></button><span id="tt">0:00</span><button id="tp">+15 s</button><button id="ts">Arrêter</button></div>
 <script>
 const S=[
-["Pull 1","Dos lourd","15 min de marche inclinée.",["Tirage vertical lourd (pyramide inversée)|4|6-8|2 min 30","Rowing assis poulie|4|8-10|2 min","Tirage bûcheron (pyramide inversée)|3|6-8|2 min","A1 Y-raise haltères (banc incliné)|3|12-15|0 s","A2 Curl marteau haltères|3|10-12|60 s","Pullover poulie haute (corde)|3|12-15|45 s"]],
+["Pull 1","Dos lourd","15 min de marche inclinée.",["Tirage vertical lourd (pyramide inversée)|4|6-8|2 min 30","Rowing assis poulie|4|8-10|2 min","Tirage bûcheron (pyramide inversée)|3|6-8|2 min","A1 Y-raise haltères (banc incliné)|3|12-15|0 s","A2 Face pull|3|15|60 s","Pullover poulie haute (corde)|3|12-15|45 s"]],
 ["Push 1","Pecs lourd","12-15 min de vélo ou tapis incliné.",["Presse à pecs convergente allongée (pyramide inversée)|4|6-8|2 min 30","Développé incliné convergent|4|8-10|2 min","Développé couché haltères|3|10-12|90 s","Pec deck|3|12-15|60 s","A1 Écarté poulie|3|12-15|0 s","A2 Extension triceps poulie haute|3|12-15|60 s"]],
 ["Pull 1","Biceps lourd","15 min de vélo ou marche inclinée.",["Curl EZ (pyramide inversée)|4|6-8|2 min||2.5","Tirage vertical supination|3|8-10|90 s","Rowing léger|3|10|90 s","A1 Spider curl|3|10-12|0 s","A2 Rowing poulie prise large|3|12-15|60 s","Curl marteau corde (dégressif)|2|12-15|45 s","Farmer hold (haltères)|3|45 s|90 s"]],
 ["Push 1","Épaules lourd","12-15 min de marche inclinée.",["Développé militaire haltères (pyramide inversée)|4|6-8|2 min 30","A1 Élévations latérales haltères|4|12-15|0 s","A2 Rear delt|4|15|60 s","Élévations poulie (dégressif)|3|15|45 s","A1 Shrugs haltères|3|10-12|0 s","A2 Extension triceps corde au-dessus de la tête|3|12-15|60 s","Gainage|3|45 s|30 s"]],
@@ -516,10 +516,11 @@ function arcH(k,on,pred){const h=H["h."+k],r=H[k],old=Array.isArray(h)?h.filter(
  if(!H["m.bo1"]){const P=["","h.","t.","f.","x.","z.","d.","k."],from=[2,0,1];P.forEach(p=>{const t=[0,1,2].map(j=>H[p+"2."+j]);[0,1,2].forEach(n=>{const v=t[from[n]];if(v===undefined)delete H[p+"2."+n];else H[p+"2."+n]=v})});if(D&&D[2]){delete D[2];try{localStorage.setItem(KEY+"_draft",JSON.stringify(D))}catch(e){}}H["m.bo1"]=1;ch=true}
  if(!H["m.bu1"]){const x=H["x.0.2"];if(typeof x=="string"&&/^Tirage bûcheron/i.test(nmOf(x)))delete H["x.0.2"];H["m.bu1"]=1;ch=true;applyX()}
 if(!H["m.fh1"]){arcH("2.5","Curl marteau",e=>!!e.d);["x.","d.","k."].forEach(p=>{delete H[p+"2.5"]});const z5=H["z.2.5"];["","h.","t.","f.","x.","d.","k.","z."].forEach(p=>{const v=H[p+"2.6"];delete H[p+"2.5"];if(v!==undefined)H[p+"2.5"]=v;delete H[p+"2.6"]});if(z5&&typeof z5=="object"){const z=H["z.2.5"]&&typeof H["z.2.5"]=="object"?H["z.2.5"]:{};Object.keys(z5).forEach(n=>{if(!z[n])z[n]=z5[n]});H["z.2.5"]=z}if(D&&D[2]){delete D[2];try{localStorage.setItem(KEY+"_draft",JSON.stringify(D))}catch(e){}}H["m.fh1"]=1;ch=true;applyX()}
+ if(!H["m.fp1"]){const x=H["x.0.4"];if(typeof x=="string"&&/marteau/i.test(nmOf(x)))delete H["x.0.4"];["d.","k."].forEach(p=>{delete H[p+"0.4"]});if(D&&D[0]){delete D[0];try{localStorage.setItem(KEY+"_draft",JSON.stringify(D))}catch(e){}}H["m.fp1"]=1;ch=true;applyX()}
  {const before=JSON.stringify(H),av=e=>dnD(e.d)<dnD("2026-12-23"),pd=e=>dnD(e.d)<dnD("2026-12-22");
   arcH("1.0","Presse à pecs convergente (ancienne position)",e=>e.d=="2026-11-17");arcH("1.1","Développé incliné machine (ancienne position)",e=>e.d=="2026-11-17");arcH("6.0","Presse à pecs convergente légère (ancienne position)",e=>e.d=="2026-11-24");
   arcH("1.3","Pec deck (ancienne position)",pd);arcH("6.1","Pec deck (ancienne position)",pd);arcH("1.2","Pompes lestées",pd);
-  arcH("2.1","Tirage vertical supination (avant le curl EZ)",av);arcH("2.2","Rowing léger (avant le curl EZ)",av);arcH("2.6","Curl marteau corde (dégressif)",e=>dnD(e.d)<dnD("2026-12-26"));arcH("2.5","Curl marteau",e=>dnD(e.d)<dnD("2026-12-10"));
+  arcH("2.1","Tirage vertical supination (avant le curl EZ)",av);arcH("2.2","Rowing léger (avant le curl EZ)",av);arcH("2.6","Curl marteau corde (dégressif)",e=>dnD(e.d)<dnD("2026-12-26"));arcH("2.5","Curl marteau",e=>dnD(e.d)<dnD("2026-12-10"));arcH("0.4","Curl marteau haltères",e=>dnD(e.d)<dnD("2026-12-26"));
   if(JSON.stringify(H)!==before)ch=true}
  if(ch)sv()}
 const today=()=>{const t=new Date();return t.getFullYear()+"-"+(t.getMonth()+1)+"-"+t.getDate()};
@@ -1148,7 +1149,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)flush()});w
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&iv){if(!up)lock(true);tick()}});
 if(themeNow())setTheme(themeNow());
 try{render()}catch(e){try{D={};cur=0;render("Affichage réinitialisé après une erreur. Tes données enregistrées sont conservées.")}catch(e2){app.innerHTML='<p style="padding:24px">Erreur d’affichage. Tes données ne sont pas effacées : recharge la page.</p>'}}
-const APP_VER="2026-12-26.4";let SWR=null;
+const APP_VER="2026-12-26.5";let SWR=null;
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").then(r=>{SWR=r}).catch(()=>{});
 function chkUpd(){if(!navigator.onLine)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==APP_VER){document.getElementById("upd").hidden=false;if(SWR)SWR.update().catch(()=>{})}}).catch(()=>{})}
 document.getElementById("updb").addEventListener("click",()=>{try{flush()}catch(e){}const go=()=>location.reload();if(SWR)SWR.update().then(go,go);else go()});
